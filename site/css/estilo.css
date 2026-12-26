@@ -42,10 +42,9 @@ img.cartaz { image-rendering: auto; }
 .topo .casal { display: flex; align-items: center; gap: 4px; min-width: 0; padding-block: 5px; }
 .casal span { margin-left: 6px; }
 .marca { margin-right: auto; }
-.som { flex: none; display: grid; place-items: center; width: 48px; padding: 0; }
-.som svg { width: 27px; fill: currentColor; opacity: .55; }
-.som[aria-pressed=true] { background: var(--pipoca); box-shadow: 0 4px 0 #c08a1e; }
-.som[aria-pressed=true] svg { opacity: 1; }
+.topo .som { flex: none; display: grid; place-items: center; width: 48px; padding: 0; }
+.som svg { width: 33px; fill: currentColor; }
+.som.ligado { background: var(--pipoca); box-shadow: 0 4px 0 #c08a1e; }
 /* Só a cabeça dos bonecos, no tamanho original dos pixels */
 .rosto { display: block; flex: none; width: 36px; height: 27px; background: center top no-repeat; image-rendering: pixelated; }
 .rosto0 { background-image: url(../img/eriq.png); }
@@ -172,7 +171,7 @@ dialog h3 + p { margin: 6px 0 14px; }
   .topo { gap: 8px; }
   .marca { font-size: 11px; gap: 6px; }
   .marca img { width: 28px; height: 28px; }
-  .som { width: 44px; }
+  .topo .som { width: 44px; }
   .topo .casal { padding-inline: 6px; gap: 0; }
   .casal span { display: none; }
   .filtros { gap: 6px; }

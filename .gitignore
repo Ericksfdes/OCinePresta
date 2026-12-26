@@ -1,3 +1,6 @@
 .env
 __pycache__/
 .venv/
+
+# Músicas pessoais: ficam só no aparelho
+*.mp3

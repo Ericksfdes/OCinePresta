@@ -1,5 +1,5 @@
 import { CRITERIOS, apagar, estado, gravar, hoje, importar, media, notaCinema, novoId, salvar, sintonia, urlCartaz } from './dados.js';
-import { animarSala, coracao, iconeNota, pintarCartaz } from './arte.js';
+import { animarSala, coracao, iconeSom, pintarCartaz } from './arte.js';
 import * as musica from './musica.js';
 
 const $ = (s, raiz = document) => raiz.querySelector(s);
@@ -300,7 +300,12 @@ function exportar() {
 }
 
 function pintarSom() {
-  $('#som').setAttribute('aria-pressed', musica.tocando);
+  const botao = $('#som');
+  const rotulo = musica.tocando ? 'Mutar música' : 'Desmutar música';
+  botao.innerHTML = iconeSom(musica.tocando);
+  botao.classList.toggle('ligado', musica.tocando);
+  botao.setAttribute('aria-label', rotulo);
+  botao.title = rotulo;
 }
 
 async function alternarSom() {
@@ -405,7 +410,7 @@ document.addEventListener('change', async (e) => {
 janela.addEventListener('close', () => document.body.append($('#aviso')));
 addEventListener('hashchange', () => { mostrar(); scrollTo(0, 0); });
 
-$('#som').innerHTML = iconeNota();
+pintarSom();
 musica.carregarMusica();
 
 try {

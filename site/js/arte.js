@@ -6,7 +6,8 @@ const FIGURAS = {
   espada: ['.......##', '......##.', '.....##..', '....##...', '.#.##....', '..##.....', '.#.##....', '#....#...'],
   riso: ['..#####..', '.#######.', '##.###.##', '##.###.##', '#########', '##.....##', '.##...##.', '..#####..'],
   lupa: ['..###....', '.#...#...', '#.....#..', '#.....#..', '.#...#...', '..####...', '.....##..', '......##.', '.......##'],
-  nota: ['...######', '...######', '...#....#', '...#....#', '...#....#', '.###..###', '####.####', '.##...##.'],
+  som: ['...#.....#.', '..##..#..#.', '####...#..#', '####...#..#', '####...#..#', '####...#..#', '..##..#..#.', '...#.....#.'],
+  mudo: ['...#.......', '..##.......', '####..#...#', '####...#.#.', '####....#..', '####...#.#.', '..##..#...#', '...#.......'],
   estrela: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.'],
 };
 
@@ -50,7 +51,7 @@ export function pintarCartaz(canvas) {
 
 const caminho = (figura) => FIGURAS[figura].flatMap((l, y) => [...l].map((p, x) => (p === '#' ? `M${x} ${y}h1v1h-1z` : ''))).join('');
 
-export const iconeNota = () => `<svg viewBox="0 0 9 8" aria-hidden="true" shape-rendering="crispEdges"><path d="${caminho('nota')}"/></svg>`;
+export const iconeSom = (ligado) => `<svg viewBox="0 0 11 8" aria-hidden="true" shape-rendering="crispEdges"><path d="${caminho(ligado ? 'som' : 'mudo')}"/></svg>`;
 
 export function coracao(cheio) {
   return `<svg class="coracao${cheio ? ' cheio' : ''}" viewBox="0 0 9 8" aria-hidden="true" shape-rendering="crispEdges"><path d="${caminho('coracao')}"/></svg>`;
