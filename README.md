@@ -3,7 +3,7 @@
 Site em pixel art para casais que gostam de cinema: filmes em cartaz, sorteio do
 filme da noite, diário de sessões com a nota de cada um e ranking de cinemas.
 
-Site: https://ericksfdes.github.io/OCinePresta-/
+Site: https://ericksfdes.github.io/OCinePresta/
 
 HTML, CSS e JavaScript puros, sem instalação. O Python só abre o site no
 computador e busca os filmes.
