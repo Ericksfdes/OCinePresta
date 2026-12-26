@@ -106,8 +106,15 @@ def atualizar():
     print(f"{len(filmes)} filmes salvos em {ARQUIVO_FILMES.relative_to(RAIZ)}")
 
 
+class Tratador(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # Sem isto, o navegador pode misturar arquivos antigos com novos.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+
 def servir(porta=8000):
-    tratador = partial(SimpleHTTPRequestHandler, directory=str(SITE))
+    tratador = partial(Tratador, directory=str(SITE))
     with ThreadingHTTPServer(("127.0.0.1", porta), tratador) as servidor:
         print(f"OCinePresta? em http://localhost:{porta}  (Ctrl+C para sair)")
         try:

@@ -72,6 +72,15 @@ img.cartaz { image-rendering: auto; }
 #video[hidden] { display: none; }
 .player { flex: none; width: min(100%, 356px); height: 200px; background: #000; }
 .player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.player + #credito { order: 1; }
+#tamanho-video { order: 2; }
+/* Minimizado: flutua no canto e não ocupa lugar na página. 200 x 200 é o menor player que o YouTube permite. */
+#video.mini { position: fixed; right: 8px; bottom: 8px; z-index: 4; display: grid; gap: 0; width: 200px; margin: 0; padding: 0; box-shadow: 0 0 0 3px var(--pipoca); }
+#video.mini[hidden] { display: none; }
+#video.mini .player { width: 200px; }
+#video.mini #credito { display: none; }
+#video.mini #tamanho-video { order: -1; padding: 6px; box-shadow: none; }
+body:has(#video.mini:not([hidden])) { padding-bottom: 270px; }
 #credito { flex: 1 1 200px; font-size: 16px; color: var(--lilas); }
 #credito a { color: var(--pipoca); }
 

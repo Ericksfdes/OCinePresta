@@ -29,6 +29,12 @@ jobs:
       - name: Atualizar filmes em cartaz
         if: env.TMDB_API_KEY != ''
         run: python3 main.py atualizar
+      # Cada publicação muda o endereço dos arquivos, para o navegador
+      # nunca misturar versões antigas (em cache) com novas.
+      - name: Carimbar versão
+        run: |
+          sed -i -E "s#(from '\./[a-z]+\.js)'#\1?v=${GITHUB_SHA::8}'#" site/js/*.js
+          sed -i -E "s#(js/app\.js|css/estilo\.css)\"#\1?v=${GITHUB_SHA::8}\"#" site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -388,7 +388,21 @@ async function trocarMusica(arquivo) {
   pintarSom();
 }
 
+// O player continua tocando nos dois tamanhos: só o estilo muda, o vídeo não recarrega.
+const CHAVE_MINI = 'ocinepresta-player';
+function ajustarPlayer(mini) {
+  $('#video').classList.toggle('mini', mini);
+  const botao = $('#tamanho-video');
+  botao.textContent = mini ? 'Ampliar' : 'Minimizar';
+  botao.setAttribute('aria-label', `${botao.textContent} player`);
+}
+
 const ACOES = {
+  'tamanho-video'() {
+    const mini = !$('#video').classList.contains('mini');
+    ajustarPlayer(mini);
+    try { localStorage.setItem(CHAVE_MINI, mini ? 'mini' : 'grande'); } catch { /* vale só nesta visita */ }
+  },
   looks: janelaLooks,
   vestir(el) {
     vestindo = Number(el.dataset.id);
@@ -508,6 +522,9 @@ addEventListener('hashchange', () => { mostrar(); scrollTo(0, 0); });
 pintarBonecos(estado.looks);
 $('#engrenagem').innerHTML = iconeEngrenagem();
 pintarSom();
+let playerSalvo = null;
+try { playerSalvo = localStorage.getItem(CHAVE_MINI); } catch { /* usa o padrão */ }
+ajustarPlayer(playerSalvo !== 'grande');
 $('#credito').innerHTML = `<a href="https://www.youtube.com/watch?v=${VIDEO.id}">${esc(VIDEO.titulo)}</a>, no canal ${esc(VIDEO.canal)}. Música original de Alan Silvestri.`;
 musica.aoMudarVideo((falhou) => {
   pintarSom();
