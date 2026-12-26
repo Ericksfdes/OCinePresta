@@ -1,6 +1,7 @@
 import { CRITERIOS, apagar, estado, gravar, hoje, importar, media, notaCinema, novoId, salvar, sintonia, urlCartaz } from './dados.js';
 import { animarSala, coracao, iconeSom, pintarCartaz } from './arte.js';
 import * as musica from './musica.js';
+import { VIDEO } from './youtube.js';
 
 const $ = (s, raiz = document) => raiz.querySelector(s);
 const tela = $('#tela');
@@ -232,7 +233,8 @@ function opcaoMusica(id, nome) {
     <button class="botao forte" data-acao="${soando ? 'som' : 'tocar'}" data-id="${id}" aria-label="${soando ? 'Pausar' : 'Dar play em'} ${esc(nome)}">${soando ? 'Pausar' : 'Dar play'}</button></li>`;
 }
 
-const opcoesMusica = () => opcaoMusica('valsa', 'Valsa 8-bit do site')
+const opcoesMusica = () => opcaoMusica('youtube', `${VIDEO.titulo} (YouTube)`)
+  + opcaoMusica('valsa', 'Valsa 8-bit do site')
   + (musica.nomeArquivo ? opcaoMusica('arquivo', musica.nomeArquivo) : '');
 
 function janelaAjustes() {
@@ -343,7 +345,10 @@ async function trocarMusica(arquivo) {
 
 const ACOES = {
   som: () => mudarSom(musica.alternar),
-  tocar: (el) => mudarSom(() => musica.tocarOpcao(el.dataset.id)),
+  tocar(el) {
+    if (el.dataset.id === 'youtube') janela.close(); // o player fica na página, atrás da janela
+    mudarSom(() => musica.tocarOpcao(el.dataset.id));
+  },
   'remover-musica': () => trocarMusica(null),
   sortear,
   exportar,
@@ -425,6 +430,11 @@ janela.addEventListener('close', () => document.body.append($('#aviso')));
 addEventListener('hashchange', () => { mostrar(); scrollTo(0, 0); });
 
 pintarSom();
+$('#credito').innerHTML = `<a href="https://www.youtube.com/watch?v=${VIDEO.id}">${esc(VIDEO.titulo)}</a>, no canal ${esc(VIDEO.canal)}. Música original de Alan Silvestri.`;
+musica.aoMudarVideo((falhou) => {
+  pintarSom();
+  if (falhou) avisar('O vídeo não está disponível. Tocando a valsa do site.');
+});
 musica.carregarMusica();
 
 try {

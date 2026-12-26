@@ -54,6 +54,7 @@ celulares.
 | `site/js/app.js` | Telas e ações |
 | `site/js/dados.js` | Armazenamento, notas e backup |
 | `site/js/musica.js` | Valsa 8-bit original e música escolhida pelo casal |
+| `site/js/youtube.js` | Player oficial do YouTube (música padrão) |
 | `site/js/arte.js` | Pixel art da sala e dos cartazes |
 | `site/css/estilo.css` | Visual |
 | `site/img/` | Bonecos do Eriq e da Melissa |

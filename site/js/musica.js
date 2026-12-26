@@ -1,5 +1,7 @@
-// Música do site: valsa 8-bit original, tocada pelo navegador.
-// O casal pode trocar por um arquivo próprio, que fica só neste aparelho (IndexedDB).
+import { fecharVideo, observar, pausarVideo, tocarVideo } from './youtube.js';
+
+// Músicas do site: um vídeo do YouTube (padrão) e uma valsa 8-bit original, tocada pelo navegador.
+// O casal também pode usar um arquivo próprio, que fica só neste aparelho (IndexedDB).
 const COLCHEIA = 0.27;
 const COMPASSO = 6;
 
@@ -71,7 +73,7 @@ let relogio = 0;
 let audio = null;
 export let tocando = false;
 export let nomeArquivo = '';
-export let opcao = 'valsa'; // 'valsa' ou 'arquivo'
+export let opcao = 'youtube'; // 'youtube', 'valsa' ou 'arquivo'
 
 function escolher(nova) {
   opcao = nova;
@@ -86,10 +88,12 @@ function usar(arquivo) {
 
 export async function carregarMusica() {
   try {
+    const salva = localStorage.getItem('ocinepresta-opcao');
+    if (salva === 'valsa') opcao = salva;
     const arquivo = await guardado('readonly', (s) => s.get('musica'));
     if (!arquivo || audio) return;
     usar(arquivo);
-    if (localStorage.getItem('ocinepresta-opcao') !== 'valsa') opcao = 'arquivo';
+    if (salva === 'arquivo') opcao = salva;
   } catch { /* sem IndexedDB, fica a valsa */ }
 }
 
@@ -101,6 +105,7 @@ function agendar() {
 }
 
 async function soar() {
+  if (opcao === 'youtube') { tocarVideo(); return undefined; }
   if (opcao === 'arquivo') return audio.play();
   if (!ctx) {
     ctx = new AudioContext();
@@ -113,6 +118,7 @@ async function soar() {
 }
 
 function calar() {
+  pausarVideo();
   audio?.pause();
   clearInterval(relogio);
   ctx?.suspend();
@@ -129,8 +135,22 @@ export async function alternar() {
   }
 }
 
+// Avisa a tela quando o player do YouTube muda sozinho. Sem vídeo, toca a valsa.
+export function aoMudarVideo(avisarTela) {
+  observar((ligado) => {
+    tocando = ligado;
+    avisarTela(false);
+  }, () => {
+    fecharVideo();
+    opcao = 'valsa'; // só nesta visita: na próxima o vídeo pode ter voltado
+    if (tocando) soar().catch(() => { tocando = false; });
+    avisarTela(true);
+  });
+}
+
 export async function tocarOpcao(nova) {
   calar();
+  if (nova !== 'youtube') fecharVideo();
   escolher(nova);
   tocando = true;
   try {
@@ -156,6 +176,7 @@ export async function trocarMusica(arquivo) {
     }
   }
   calar();
+  fecharVideo();
   usar(arquivo);
   escolher(arquivo ? 'arquivo' : 'valsa');
   if (tocando) await soar().catch(() => { tocando = false; });

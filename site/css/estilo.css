@@ -67,6 +67,14 @@ img.cartaz { image-rendering: auto; }
 .botao:focus-within { outline: 3px solid var(--pipoca); outline-offset: 3px; }
 .acoes { display: flex; flex-wrap: wrap; gap: 12px; }
 
+/* Player do YouTube: o tamanho mínimo permitido é 200 x 200 */
+#video { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 20px; padding: 12px; background: var(--sala); }
+#video[hidden] { display: none; }
+.player { flex: none; width: min(100%, 356px); height: 200px; background: #000; }
+.player iframe { display: block; width: 100%; height: 100%; border: 0; }
+#credito { flex: 1 1 200px; font-size: 16px; color: var(--lilas); }
+#credito a { color: var(--pipoca); }
+
 /* Sala de cinema */
 .sala { position: relative; max-width: 768px; margin: 0 auto; }
 .sala canvas { width: 100%; height: auto; }
