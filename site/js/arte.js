@@ -6,6 +6,7 @@ const FIGURAS = {
   espada: ['.......##', '......##.', '.....##..', '....##...', '.#.##....', '..##.....', '.#.##....', '#....#...'],
   riso: ['..#####..', '.#######.', '##.###.##', '##.###.##', '#########', '##.....##', '.##...##.', '..#####..'],
   lupa: ['..###....', '.#...#...', '#.....#..', '#.....#..', '.#...#...', '..####...', '.....##..', '......##.', '.......##'],
+  nota: ['...######', '...######', '...#....#', '...#....#', '...#....#', '.###..###', '####.####', '.##...##.'],
   estrela: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.'],
 };
 
@@ -47,9 +48,12 @@ export function pintarCartaz(canvas) {
   carimbar(ctx, FIGURAS[figura], 6, 15, 4, luz);
 }
 
+const caminho = (figura) => FIGURAS[figura].flatMap((l, y) => [...l].map((p, x) => (p === '#' ? `M${x} ${y}h1v1h-1z` : ''))).join('');
+
+export const iconeNota = () => `<svg viewBox="0 0 9 8" aria-hidden="true" shape-rendering="crispEdges"><path d="${caminho('nota')}"/></svg>`;
+
 export function coracao(cheio) {
-  const quadros = FIGURAS.coracao.flatMap((l, y) => [...l].map((p, x) => (p === '#' ? `M${x} ${y}h1v1h-1z` : ''))).join('');
-  return `<svg class="coracao${cheio ? ' cheio' : ''}" viewBox="0 0 9 8" aria-hidden="true" shape-rendering="crispEdges"><path d="${quadros}"/></svg>`;
+  return `<svg class="coracao${cheio ? ' cheio' : ''}" viewBox="0 0 9 8" aria-hidden="true" shape-rendering="crispEdges"><path d="${caminho('coracao')}"/></svg>`;
 }
 
 // Sala de cinema com o casal no corredor, em frente à tela.

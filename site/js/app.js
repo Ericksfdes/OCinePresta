@@ -1,5 +1,6 @@
 import { CRITERIOS, apagar, estado, gravar, hoje, importar, media, notaCinema, novoId, salvar, sintonia, urlCartaz } from './dados.js';
-import { animarSala, coracao, pintarCartaz } from './arte.js';
+import { animarSala, coracao, iconeNota, pintarCartaz } from './arte.js';
+import * as musica from './musica.js';
 
 const $ = (s, raiz = document) => raiz.querySelector(s);
 const tela = $('#tela');
@@ -229,6 +230,10 @@ function janelaAjustes() {
   abrir('Ajustes do casal', `<form data-tipo="nomes">
     <div class="dupla">${[0, 1].map((p) => `<label>Nome ${p + 1}<input name="nome${p}" maxlength="16" required value="${esc(estado.nomes[p])}"></label>`).join('')}</div>
     <div class="acoes"><button class="botao forte">Salvar</button></div></form>
+    <h3>Música</h3>
+    <p>${musica.nomeArquivo ? `Tocando a música de vocês: ${esc(musica.nomeArquivo)}` : 'Tocando a valsa 8-bit do site.'} Se escolherem um arquivo, ele fica só neste aparelho.</p>
+    <div class="acoes"><label class="botao">Escolher arquivo<input type="file" id="arquivo-musica" accept="audio/*"></label>
+    ${musica.nomeArquivo ? '<button class="botao" data-acao="valsa">Voltar para a valsa</button>' : ''}</div>
     <h3>Backup</h3>
     <p>O diário fica só neste navegador. Baixe um backup para guardar ou levar para outro aparelho. Restaurar substitui o que está aqui.</p>
     <div class="acoes"><button class="botao" data-acao="exportar">Baixar backup</button>
@@ -294,7 +299,33 @@ function exportar() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function pintarSom() {
+  $('#som').setAttribute('aria-pressed', musica.tocando);
+}
+
+async function alternarSom() {
+  try {
+    await musica.alternar();
+  } catch {
+    avisar('O navegador não conseguiu tocar a música.');
+  }
+  pintarSom();
+}
+
+async function trocarMusica(arquivo) {
+  try {
+    const guardou = await musica.trocarMusica(arquivo);
+    janelaAjustes();
+    avisar(guardou ? 'Música trocada.' : 'A música toca agora, mas não coube neste aparelho para a próxima visita.');
+  } catch {
+    avisar('Este arquivo não é uma música que o navegador consiga tocar.');
+  }
+  pintarSom();
+}
+
 const ACOES = {
+  som: alternarSom,
+  valsa: () => trocarMusica(null),
   sortear,
   exportar,
   filtro(el) {
@@ -353,6 +384,12 @@ document.addEventListener('submit', (e) => {
 });
 
 document.addEventListener('change', async (e) => {
+  if (e.target.id === 'arquivo-musica' && e.target.files[0]) {
+    const [arquivo] = e.target.files;
+    e.target.value = '';
+    await trocarMusica(arquivo);
+    return;
+  }
   if (e.target.id !== 'arquivo' || !e.target.files[0]) return;
   try {
     const ok = importar(await e.target.files[0].text());
@@ -367,6 +404,9 @@ document.addEventListener('change', async (e) => {
 
 janela.addEventListener('close', () => document.body.append($('#aviso')));
 addEventListener('hashchange', () => { mostrar(); scrollTo(0, 0); });
+
+$('#som').innerHTML = iconeNota();
+musica.carregarMusica();
 
 try {
   const resposta = await fetch('dados/filmes.json', { cache: 'no-cache' });
