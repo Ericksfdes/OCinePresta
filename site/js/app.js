@@ -361,7 +361,7 @@ document.addEventListener('change', async (e) => {
     confirmarGravacao(ok, 'Backup restaurado.');
   } catch {
     e.target.value = ''; // permite escolher o mesmo arquivo de novo
-    avisar('Este arquivo não é um backup do OCinePresta.');
+    avisar('Este arquivo não é um backup do OCinePresta?');
   }
 });
 

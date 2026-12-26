@@ -1,4 +1,4 @@
-"""OCinePresta: servidor local e atualização dos filmes em cartaz.
+"""OCinePresta? servidor local e atualização dos filmes em cartaz.
 
     python main.py             abre o site em http://localhost:8000
     python main.py atualizar   baixa os filmes em cartaz no Brasil (TMDB)
@@ -109,7 +109,7 @@ def atualizar():
 def servir(porta=8000):
     tratador = partial(SimpleHTTPRequestHandler, directory=str(SITE))
     with ThreadingHTTPServer(("127.0.0.1", porta), tratador) as servidor:
-        print(f"OCinePresta em http://localhost:{porta}  (Ctrl+C para sair)")
+        print(f"OCinePresta? em http://localhost:{porta}  (Ctrl+C para sair)")
         try:
             servidor.serve_forever()
         except KeyboardInterrupt:
