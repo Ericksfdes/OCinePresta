@@ -159,6 +159,12 @@ fieldset { margin: 0; padding: 8px 14px; border: 2px solid var(--lilas); min-wid
 .nota { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .nota .coracoes { gap: 0; }
 .nota button { display: grid; place-items: center; width: 36px; height: 44px; padding: 0; border: 0; background: none; }
+.musicas { display: grid; gap: 8px; margin: 10px 0; }
+.musicas li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 12px; border: 2px solid var(--lilas); }
+.musicas li.soando { border-color: var(--veludo); }
+.musicas span { min-width: 0; overflow-wrap: anywhere; }
+.musicas .botao { flex: none; }
+.musicas + p { margin-bottom: 14px; }
 dialog h3 + p { margin: 6px 0 14px; }
 
 #aviso {

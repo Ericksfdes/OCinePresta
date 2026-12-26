@@ -226,14 +226,24 @@ function janelaCinema(id) {
     ${botoesForm(existe)}</form>`);
 }
 
+function opcaoMusica(id, nome) {
+  const soando = musica.tocando && musica.opcao === id;
+  return `<li class="${soando ? 'soando' : ''}"><span>${esc(nome)}</span>
+    <button class="botao forte" data-acao="${soando ? 'som' : 'tocar'}" data-id="${id}" aria-label="${soando ? 'Pausar' : 'Dar play em'} ${esc(nome)}">${soando ? 'Pausar' : 'Dar play'}</button></li>`;
+}
+
+const opcoesMusica = () => opcaoMusica('valsa', 'Valsa 8-bit do site')
+  + (musica.nomeArquivo ? opcaoMusica('arquivo', musica.nomeArquivo) : '');
+
 function janelaAjustes() {
   abrir('Ajustes do casal', `<form data-tipo="nomes">
     <div class="dupla">${[0, 1].map((p) => `<label>Nome ${p + 1}<input name="nome${p}" maxlength="16" required value="${esc(estado.nomes[p])}"></label>`).join('')}</div>
     <div class="acoes"><button class="botao forte">Salvar</button></div></form>
     <h3>Música</h3>
-    <p>${musica.nomeArquivo ? `Tocando a música de vocês: ${esc(musica.nomeArquivo)}` : 'Tocando a valsa 8-bit do site.'} Se escolherem um arquivo, ele fica só neste aparelho.</p>
-    <div class="acoes"><label class="botao">Escolher arquivo<input type="file" id="arquivo-musica" accept="audio/*"></label>
-    ${musica.nomeArquivo ? '<button class="botao" data-acao="valsa">Voltar para a valsa</button>' : ''}</div>
+    <ul class="musicas">${opcoesMusica()}</ul>
+    <p>A música que vocês escolherem fica só neste aparelho.</p>
+    <div class="acoes"><label class="botao">${musica.nomeArquivo ? 'Trocar arquivo' : 'Escolher arquivo'}<input type="file" id="arquivo-musica" accept="audio/*"></label>
+    ${musica.nomeArquivo ? '<button class="botao" data-acao="remover-musica">Remover arquivo</button>' : ''}</div>
     <h3>Backup</h3>
     <p>O diário fica só neste navegador. Baixe um backup para guardar ou levar para outro aparelho. Restaurar substitui o que está aqui.</p>
     <div class="acoes"><button class="botao" data-acao="exportar">Baixar backup</button>
@@ -308,20 +318,23 @@ function pintarSom() {
   botao.title = rotulo;
 }
 
-async function alternarSom() {
+async function mudarSom(acao) {
   try {
-    await musica.alternar();
+    await acao();
   } catch {
     avisar('O navegador não conseguiu tocar a música.');
   }
   pintarSom();
+  // Só a lista muda: nomes digitados e ainda não salvos continuam no formulário.
+  const lista = $('.musicas');
+  if (janela.open && lista) lista.innerHTML = opcoesMusica();
 }
 
 async function trocarMusica(arquivo) {
   try {
     const guardou = await musica.trocarMusica(arquivo);
     janelaAjustes();
-    avisar(guardou ? 'Música trocada.' : 'A música toca agora, mas não coube neste aparelho para a próxima visita.');
+    avisar(guardou ? 'Lista de músicas atualizada.' : 'A música toca agora, mas não coube neste aparelho para a próxima visita.');
   } catch {
     avisar('Este arquivo não é uma música que o navegador consiga tocar.');
   }
@@ -329,8 +342,9 @@ async function trocarMusica(arquivo) {
 }
 
 const ACOES = {
-  som: alternarSom,
-  valsa: () => trocarMusica(null),
+  som: () => mudarSom(musica.alternar),
+  tocar: (el) => mudarSom(() => musica.tocarOpcao(el.dataset.id)),
+  'remover-musica': () => trocarMusica(null),
   sortear,
   exportar,
   filtro(el) {

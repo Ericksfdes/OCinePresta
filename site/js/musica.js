@@ -71,6 +71,12 @@ let relogio = 0;
 let audio = null;
 export let tocando = false;
 export let nomeArquivo = '';
+export let opcao = 'valsa'; // 'valsa' ou 'arquivo'
+
+function escolher(nova) {
+  opcao = nova;
+  try { localStorage.setItem('ocinepresta-opcao', nova); } catch { /* vale só nesta visita */ }
+}
 
 function usar(arquivo) {
   if (audio) { audio.pause(); URL.revokeObjectURL(audio.src); }
@@ -81,7 +87,9 @@ function usar(arquivo) {
 export async function carregarMusica() {
   try {
     const arquivo = await guardado('readonly', (s) => s.get('musica'));
-    if (arquivo) usar(arquivo);
+    if (!arquivo || audio) return;
+    usar(arquivo);
+    if (localStorage.getItem('ocinepresta-opcao') !== 'valsa') opcao = 'arquivo';
   } catch { /* sem IndexedDB, fica a valsa */ }
 }
 
@@ -93,7 +101,7 @@ function agendar() {
 }
 
 async function soar() {
-  if (audio) return audio.play();
+  if (opcao === 'arquivo') return audio.play();
   if (!ctx) {
     ctx = new AudioContext();
     proxima = ctx.currentTime + 0.1;
@@ -121,6 +129,18 @@ export async function alternar() {
   }
 }
 
+export async function tocarOpcao(nova) {
+  calar();
+  escolher(nova);
+  tocando = true;
+  try {
+    await soar();
+  } catch (erro) {
+    tocando = false;
+    throw erro;
+  }
+}
+
 // Devolve false se tocou mas não coube no aparelho; lança erro se não for um áudio válido.
 export async function trocarMusica(arquivo) {
   if (arquivo) {
@@ -137,6 +157,7 @@ export async function trocarMusica(arquivo) {
   }
   calar();
   usar(arquivo);
+  escolher(arquivo ? 'arquivo' : 'valsa');
   if (tocando) await soar().catch(() => { tocando = false; });
   try {
     await guardado('readwrite', (s) => (arquivo ? s.put(arquivo, 'musica') : s.delete('musica')));
