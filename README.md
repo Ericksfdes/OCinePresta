@@ -42,7 +42,7 @@ reativar na aba Actions.
 
 ## Onde ficam as notas
 
-No navegador de cada aparelho (`localStorage`). Em Ajustes dá para baixar um
+No navegador de cada aparelho (`localStorage`). Em Ajustes (engrenagem) dá para baixar um
 backup e restaurar em outro. Ainda não há sincronização automática entre dois
 celulares.
 
@@ -55,9 +55,12 @@ celulares.
 | `site/js/dados.js` | Armazenamento, notas e backup |
 | `site/js/musica.js` | Valsa 8-bit original e música escolhida pelo casal |
 | `site/js/youtube.js` | Player oficial do YouTube (música padrão) |
+| `site/js/cena.js` | Animações da sessão e do "O filme presta!" |
+| `site/js/efeitos.js` | Sons 8-bit dos botões |
+| `site/js/looks.js` | Bonecos em camadas: tatuagens, roupas e acessórios |
 | `site/js/arte.js` | Pixel art da sala e dos cartazes |
 | `site/css/estilo.css` | Visual |
-| `site/img/` | Bonecos do Eriq e da Melissa |
+| `site/img/` | Desenhos originais do Eriq e da Melissa (o site usa a cabeça) |
 | `.github/workflows/publicar.yml` | Publicação e atualização diária |
 
 Os dados de filmes vêm do TMDB. Este produto usa a API do TMDB, mas não é

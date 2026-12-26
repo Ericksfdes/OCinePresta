@@ -1,5 +1,8 @@
 import { CRITERIOS, apagar, estado, gravar, hoje, importar, media, notaCinema, novoId, salvar, sintonia, urlCartaz } from './dados.js';
-import { animarSala, coracao, iconeSom, pintarCartaz } from './arte.js';
+import { animarSala, coracao, iconeEngrenagem, iconeSom, pintarCartaz } from './arte.js';
+import { ALTURA, CORES, PECAS, bonecos, opcoes, pintarBonecos, sortearLook } from './looks.js';
+import { efeitosLigados, ligarEfeitos } from './efeitos.js';
+import { encenar } from './cena.js';
 import * as musica from './musica.js';
 import { VIDEO } from './youtube.js';
 
@@ -96,8 +99,8 @@ function grade() {
 
 function textoTela() {
   return destaque
-    ? `<small>Hoje na tela</small><strong>${esc(destaque.titulo)}</strong>`
-    : '<small>Sessão a dois</small><strong>O que vamos ver?</strong>';
+    ? `<button data-acao="filme" data-id="${esc(destaque.id)}"><small>Hoje na tela</small><strong>${esc(destaque.titulo)}</strong></button>`
+    : '<button data-acao="sortear"><small>Sessão a dois</small><strong>O que vamos ver?</strong></button>';
 }
 
 function telaCartaz() {
@@ -106,6 +109,7 @@ function telaCartaz() {
     <section class="sala">
       <canvas id="sala" aria-hidden="true"></canvas>
       <div class="projecao" id="projecao" aria-live="polite">${textoTela()}</div>
+      <button class="casal-cena" data-acao="looks" aria-label="Mudar looks do casal"></button>
     </section>
     <div class="acoes" id="acoes-sala">${acoesSala()}</div>
     ${fonte === 'exemplo' ? '<p class="recado">Estes filmes são inventados, só para mostrar o site. O README explica como ligar os filmes reais em cartaz no Brasil.</p>' : ''}
@@ -117,6 +121,7 @@ function telaCartaz() {
 
 const acoesSala = () => `
   <button class="botao forte" data-acao="sortear">${destaque ? 'Sortear outro' : 'Sortear filme'}</button>
+  <button class="botao" data-acao="looks">Mudar looks</button>
   ${destaque ? `<button class="botao" data-acao="filme" data-id="${esc(destaque.id)}">Ver detalhes</button>` : ''}`;
 
 function telaDiario() {
@@ -193,15 +198,15 @@ function janelaFilme(id) {
       ${f.estreia ? `<p><small>Estreia: ${dataBR(f.estreia)}</small></p>` : ''}
       <p>${esc(f.sinopse || 'Sinopse ainda não disponível em português.')}</p></div></div>
     <div class="acoes">
-      ${f.status === 'cartaz' ? `<button class="botao forte" data-acao="assistimos" data-id="${esc(id)}">Já assistimos</button>` : ''}
+      ${f.status === 'cartaz' ? `<button class="botao forte" data-acao="assistimos" data-id="${esc(id)}">Assistir filme</button>` : ''}
       <button class="botao" data-acao="querer" data-id="${esc(id)}" data-janela="1" aria-pressed="${quero}">${quero ? 'Tirar da lista' : 'Queremos ver'}</button>
     </div>`);
 }
 
-function janelaSessao(id, filme) {
+function janelaSessao(id, filme, desceram = false) {
   const existe = estado.sessoes.find((s) => s.id === id);
   const s = existe || { id: '', titulo: filme?.titulo || '', cinemaId: '', data: hoje(), notas: [0, 0], lembranca: '' };
-  abrir(existe ? 'Editar sessão' : 'Nova sessão', `<form data-tipo="sessoes" data-id="${esc(s.id)}">
+  abrir(existe ? 'Editar sessão' : 'Nova sessão', `<form data-tipo="sessoes" data-id="${esc(s.id)}"${desceram ? ' data-desceram="1"' : ''}>
     <label>Filme<input name="titulo" list="titulos" maxlength="120" required value="${esc(s.titulo)}"></label>
     <datalist id="titulos">${filmes.filter((f) => f.status === 'cartaz').map((f) => `<option value="${esc(f.titulo)}">`).join('')}</datalist>
     <div class="dupla">
@@ -227,6 +232,41 @@ function janelaCinema(id) {
     ${botoesForm(existe)}</form>`);
 }
 
+let vestindo = 0;
+
+function controlesLook() {
+  const look = estado.looks[vestindo];
+  return PECAS.map(([campo, titulo, tipo]) => `<fieldset class="${tipo === 'cor' ? 'cores' : 'pecas'}"><legend>${titulo}</legend>
+    ${Object.entries(opcoes(tipo)).map(([id, nome]) => `<label${tipo === 'cor' ? ` title="${id}" style="--cor:${CORES[id]}"` : ''}>
+      <input type="radio" name="${campo}" value="${id}"${look[campo] === id ? ' checked' : ''}${tipo === 'cor' ? ` aria-label="${id}"` : ''}>
+      <span>${tipo === 'cor' ? '' : nome}</span></label>`).join('')}</fieldset>`).join('');
+}
+
+function pintarProvador() {
+  document.querySelectorAll('.provador button').forEach((b, p) => {
+    b.setAttribute('aria-pressed', p === vestindo);
+    const canvas = $('canvas', b);
+    canvas.width = bonecos[p].width;
+    canvas.height = ALTURA;
+    canvas.getContext('2d').drawImage(bonecos[p], 0, 0);
+  });
+}
+
+function janelaLooks() {
+  abrir('Guarda-roupa', `<div class="provador" role="group" aria-label="Quem vai se vestir">
+    ${[0, 1].map((p) => `<button data-acao="vestir" data-id="${p}"><canvas aria-hidden="true"></canvas>${esc(estado.nomes[p])}</button>`).join('')}</div>
+    <div class="acoes"><button class="botao" data-acao="sortear-look">Sortear look</button></div>
+    <form id="look">${controlesLook()}</form>`);
+  pintarProvador();
+}
+
+async function mudarLook(look) {
+  estado.looks[vestindo] = look;
+  if (!salvar()) confirmarGravacao(false);
+  await pintarBonecos(estado.looks);
+  if ($('.provador')) pintarProvador();
+}
+
 function opcaoMusica(id, nome) {
   const soando = musica.tocando && musica.opcao === id;
   return `<li class="${soando ? 'soando' : ''}"><span>${esc(nome)}</span>
@@ -238,10 +278,10 @@ const opcoesMusica = () => opcaoMusica('youtube', `${VIDEO.titulo} (YouTube)`)
   + (musica.nomeArquivo ? opcaoMusica('arquivo', musica.nomeArquivo) : '');
 
 function janelaAjustes() {
-  abrir('Ajustes do casal', `<form data-tipo="nomes">
-    <div class="dupla">${[0, 1].map((p) => `<label>Nome ${p + 1}<input name="nome${p}" maxlength="16" required value="${esc(estado.nomes[p])}"></label>`).join('')}</div>
-    <div class="acoes"><button class="botao forte">Salvar</button></div></form>
-    <h3>Música</h3>
+  abrir('Ajustes', `<h3>Sons</h3>
+    <label class="chave"><input type="checkbox" id="som-botoes"${efeitosLigados() ? ' checked' : ''}><span>Som dos botões</span></label>
+    <label class="chave"><input type="checkbox" id="som-musica"${musica.tocando ? ' checked' : ''}><span>Música</span></label>
+    <h3>Músicas</h3>
     <ul class="musicas">${opcoesMusica()}</ul>
     <p>A música que vocês escolherem fica só neste aparelho.</p>
     <div class="acoes"><label class="botao">${musica.nomeArquivo ? 'Trocar arquivo' : 'Escolher arquivo'}<input type="file" id="arquivo-musica" accept="audio/*"></label>
@@ -249,7 +289,11 @@ function janelaAjustes() {
     <h3>Backup</h3>
     <p>O diário fica só neste navegador. Baixe um backup para guardar ou levar para outro aparelho. Restaurar substitui o que está aqui.</p>
     <div class="acoes"><button class="botao" data-acao="exportar">Baixar backup</button>
-    <label class="botao">Restaurar backup<input type="file" id="arquivo" accept="application/json,.json"></label></div>`);
+    <label class="botao">Restaurar backup<input type="file" id="arquivo" accept="application/json,.json"></label></div>
+    <h3>Nomes</h3>
+    <form data-tipo="nomes">
+    <div class="dupla">${[0, 1].map((p) => `<label>Nome ${p + 1}<input name="nome${p}" maxlength="16" required value="${esc(estado.nomes[p])}"></label>`).join('')}</div>
+    <div class="acoes"><button class="botao forte">Salvar</button></div></form>`);
 }
 
 // ---------- ações ----------
@@ -318,6 +362,7 @@ function pintarSom() {
   botao.classList.toggle('ligado', musica.tocando);
   botao.setAttribute('aria-label', rotulo);
   botao.title = rotulo;
+  if ($('#som-musica')) $('#som-musica').checked = musica.tocando;
 }
 
 async function mudarSom(acao) {
@@ -344,6 +389,16 @@ async function trocarMusica(arquivo) {
 }
 
 const ACOES = {
+  looks: janelaLooks,
+  vestir(el) {
+    vestindo = Number(el.dataset.id);
+    $('#look').innerHTML = controlesLook();
+    pintarProvador();
+  },
+  'sortear-look': async () => {
+    await mudarLook(sortearLook());
+    $('#look').innerHTML = controlesLook();
+  },
   som: () => mudarSom(musica.alternar),
   tocar(el) {
     if (el.dataset.id === 'youtube') janela.close(); // o player fica na página, atrás da janela
@@ -360,7 +415,12 @@ const ACOES = {
   },
   filme: (el) => janelaFilme(el.dataset.id),
   querer: (el) => querer(el.dataset.id, Boolean(el.dataset.janela)),
-  assistimos: (el) => janelaSessao('', filmes.find((f) => f.id === el.dataset.id)),
+  async assistimos(el) {
+    const filme = filmes.find((f) => f.id === el.dataset.id);
+    janela.close();
+    await encenar('descer');
+    janelaSessao('', filme, true);
+  },
   sessao: (el) => janelaSessao(el.dataset.id),
   cinema: (el) => janelaCinema(el.dataset.id),
   ajustes: janelaAjustes,
@@ -381,12 +441,16 @@ document.addEventListener('submit', (e) => {
   const d = Object.fromEntries(new FormData(form));
   const id = form.dataset.id || novoId();
   let ok;
+  let presta = false;
   if (form.dataset.tipo === 'sessoes') {
     const titulo = d.titulo.trim();
     const filme = filmes.find((f) => f.titulo.toLowerCase() === titulo.toLowerCase());
     // O filme pode já ter saído de cartaz: mantém a imagem salva se o título não mudou.
     const antes = estado.sessoes.find((s) => s.id === id && s.titulo === titulo);
     const origem = filme || antes;
+    // Comemora só quando a nota passa a ser alta, não a cada edição.
+    const anterior = estado.sessoes.find((s) => s.id === id);
+    presta = media([Number(d.nota0), Number(d.nota1)]) >= 4.5 && !(anterior && media(anterior.notas) >= 4.5);
     ok = gravar('sessoes', {
       id, titulo, cartaz: origem?.cartaz || '', generos: origem?.generos || [],
       cinemaId: d.cinemaId, data: d.data, notas: [Number(d.nota0), Number(d.nota1)], lembranca: d.lembranca.trim(),
@@ -405,9 +469,20 @@ document.addEventListener('submit', (e) => {
   if (destino && location.hash !== destino) location.hash = destino;
   else mostrar();
   confirmarGravacao(ok, 'Salvo.');
+  if (presta) encenar(...(form.dataset.desceram ? ['voltar'] : ['descer', 'voltar']));
 });
 
 document.addEventListener('change', async (e) => {
+  if (e.target.id === 'som-botoes') { ligarEfeitos(e.target.checked); return; }
+  if (e.target.id === 'som-musica') {
+    if (e.target.checked && musica.opcao === 'youtube') janela.close(); // mostra o player
+    mudarSom(musica.alternar);
+    return;
+  }
+  if (e.target.form?.id === 'look') {
+    await mudarLook({ ...estado.looks[vestindo], [e.target.name]: e.target.value });
+    return;
+  }
   if (e.target.id === 'arquivo-musica' && e.target.files[0]) {
     const [arquivo] = e.target.files;
     e.target.value = '';
@@ -417,6 +492,7 @@ document.addEventListener('change', async (e) => {
   if (e.target.id !== 'arquivo' || !e.target.files[0]) return;
   try {
     const ok = importar(await e.target.files[0].text());
+    pintarBonecos(estado.looks);
     janela.close();
     mostrar();
     confirmarGravacao(ok, 'Backup restaurado.');
@@ -429,6 +505,8 @@ document.addEventListener('change', async (e) => {
 janela.addEventListener('close', () => document.body.append($('#aviso')));
 addEventListener('hashchange', () => { mostrar(); scrollTo(0, 0); });
 
+pintarBonecos(estado.looks);
+$('#engrenagem').innerHTML = iconeEngrenagem();
 pintarSom();
 $('#credito').innerHTML = `<a href="https://www.youtube.com/watch?v=${VIDEO.id}">${esc(VIDEO.titulo)}</a>, no canal ${esc(VIDEO.canal)}. Música original de Alan Silvestri.`;
 musica.aoMudarVideo((falhou) => {

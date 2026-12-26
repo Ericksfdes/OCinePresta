@@ -1,3 +1,5 @@
+import { normalizarLook } from './looks.js';
+
 // Tudo o que o casal registra fica no localStorage deste navegador.
 // Nome antigo do app: trocar esta chave apagaria o que já foi registrado.
 const CHAVE = 'cine-romantico-v1';
@@ -21,6 +23,7 @@ function normalizar(bruto) {
   const nomes = (Array.isArray(b.nomes) ? b.nomes : []).map((n) => (/^Jogador [12]$/.test(n) ? '' : n));
   return {
     nomes: [texto(nomes[0], 16) || 'Eriq', texto(nomes[1], 16) || 'Melissa'],
+    looks: [0, 1].map((p) => normalizarLook(Array.isArray(b.looks) ? b.looks[p] : null, p)),
     quero: (Array.isArray(b.quero) ? b.quero : []).filter((id) => typeof id === 'string'),
     cinemas: lista(b.cinemas).map((c) => ({
       id: texto(c.id) || novoId(),
