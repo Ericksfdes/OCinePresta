@@ -33,8 +33,8 @@ jobs:
       # nunca misturar versões antigas (em cache) com novas.
       - name: Carimbar versão
         run: |
-          sed -i -E "s#(from '\./[a-z]+\.js)'#\1?v=${GITHUB_SHA::8}'#" site/js/*.js
-          sed -i -E "s#(js/app\.js|css/estilo\.css)\"#\1?v=${GITHUB_SHA::8}\"#" site/index.html
+          sed -i -E "s#((from|import) '\.{1,2}/[a-z/-]+\.js)'#\1?v=${GITHUB_SHA::8}'#" $(find site/js -name '*.js')
+          sed -i -E "s#((js|css)/[a-z-]+\.(js|css))\"#\1?v=${GITHUB_SHA::8}\"#" site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

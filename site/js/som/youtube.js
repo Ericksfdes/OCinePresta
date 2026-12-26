@@ -16,7 +16,11 @@ const enviar = (dados) => quadro?.contentWindow?.postMessage(JSON.stringify(dado
 const comando = (func, args = []) => enviar({ event: 'command', func, args });
 
 export function tocarVideo() {
-  if (quadro) { comando('playVideo'); return; }
+  if (quadro) {
+    document.getElementById('video').hidden = false;
+    comando('playVideo');
+    return;
+  }
   quadro = document.createElement('iframe');
   quadro.title = `${VIDEO.titulo}, player do YouTube`;
   quadro.allow = 'autoplay; encrypted-media; picture-in-picture';
@@ -35,7 +39,11 @@ export function tocarVideo() {
   caixa.hidden = false;
 }
 
-export const pausarVideo = () => comando('pauseVideo');
+// Mudo, o player sai da frente; o vídeo continua do mesmo ponto ao desmutar.
+export function pausarVideo() {
+  comando('pauseVideo');
+  document.getElementById('video').hidden = true;
+}
 
 export function fecharVideo() {
   clearInterval(chamada);

@@ -1,4 +1,4 @@
-import { normalizarLook } from './looks.js';
+import { normalizarLook } from '../casal/roupas.js';
 
 // Tudo o que o casal registra fica no localStorage deste navegador.
 // Nome antigo do app: trocar esta chave apagaria o que já foi registrado.

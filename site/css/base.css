@@ -1,0 +1,37 @@
+:root {
+  --noite: #231540;
+  --sala: #33215a;
+  --veludo: #c22a4b;
+  --veludo-escuro: #8e1a3a;
+  --pipoca: #ffd45e;
+  --ingresso: #fff4dc;
+  --tinta: #2a1a3e;
+  --tinta-suave: #66527a;
+  --lilas: #cdbdf0;
+  --titulo: 'Press Start 2P', monospace;
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0 auto;
+  max-width: 980px;
+  min-height: 100vh;
+  padding: 0 16px 32px;
+  background: var(--noite);
+  color: var(--ingresso);
+  font: 500 18px/1.4 'Pixelify Sans', sans-serif;
+  font-variant-ligatures: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1 { font: 18px/1.5 var(--titulo); }
+h2 { font: 14px/1.6 var(--titulo); overflow-wrap: anywhere; }
+h3 { font-size: 20px; margin-top: 24px; }
+small { font-size: 16px; }
+strong { overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--pipoca); outline-offset: 3px; }
+canvas, img { display: block; image-rendering: pixelated; }
+img.cartaz { image-rendering: auto; }

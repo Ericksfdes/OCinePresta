@@ -1,0 +1,12 @@
+/* Cinemas */
+.cinemas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.cinema { display: flex; flex-direction: column; gap: 10px; width: 100%; height: 100%; padding: 0 0 16px; text-align: left; border: 0; background: var(--sala); }
+.cinema > small, .criterios { padding: 0 16px; }
+.cinema > small { color: var(--lilas); }
+.letreiro { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; background: var(--veludo); border-block: 4px dotted var(--pipoca); }
+.letreiro strong { font-size: 21px; line-height: 1.2; }
+.letreiro b { font: 16px var(--titulo); color: var(--pipoca); }
+.criterios { display: grid; gap: 6px; }
+.criterios > span { display: grid; grid-template-columns: 80px 1fr 28px; align-items: center; gap: 10px; }
+.criterios i { display: block; height: 10px; background: var(--noite); }
+.criterios i i { background: var(--pipoca); }

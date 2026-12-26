@@ -1,0 +1,11 @@
+/* Botões */
+.botao {
+  display: inline-block; min-height: 44px; padding: 8px 16px; border: 0; text-align: center;
+  background: var(--lilas); color: var(--tinta); box-shadow: 0 4px 0 #8a74bd;
+}
+.botao.forte { background: var(--pipoca); box-shadow: 0 4px 0 #c08a1e; }
+.botao:hover { filter: brightness(1.08); }
+.botao:active { transform: translateY(3px); box-shadow: 0 1px 0 #0006; }
+.botao input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.botao:focus-within { outline: 3px solid var(--pipoca); outline-offset: 3px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; }

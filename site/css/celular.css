@@ -1,0 +1,15 @@
+@media (max-width: 560px) {
+  .topo { gap: 8px; }
+  .marca { font-size: clamp(9px, 2.8vw, 12px); }
+  .topo .som { width: 44px; }
+  .marca img { display: none; }
+  .topo .casal { padding-inline: 6px; gap: 0; }
+  .casal span { display: none; }
+  .filtros { gap: 6px; }
+  .filtros button { padding: 6px; font-size: 17px; }
+  fieldset { padding: 8px 10px; }
+  .projecao small { font-size: 14px; }
+  .ingresso { grid-template-columns: 76px minmax(0, 1fr); }
+  .canhoto { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding-inline: 10px; border-left: 0; border-top: 4px dotted var(--noite); }
+  .detalhe { grid-template-columns: 96px minmax(0, 1fr); }
+}

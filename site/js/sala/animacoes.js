@@ -1,7 +1,8 @@
 // Animações da sessão: descer o corredor até a cortina fechar, e voltar de mãos dadas.
-import { cortinaDaFrente, fundoSala, prepararSala, carimbarCoracao } from './arte.js';
-import { tocarEfeito } from './efeitos.js';
-import { ALTURA, bonecos, costas, maosDadas } from './looks.js';
+import { ALTURA, costas, maosDadas } from '../casal/bonecos.js';
+import { carimbarCoracao } from '../nucleo/icones.js';
+import { tocarEfeito } from '../som/efeitos.js';
+import { cortinaDaFrente, fundoSala, prepararSala } from './cenario.js';
 
 const LARGURA = 192;
 const CHAO = 126;

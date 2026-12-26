@@ -51,15 +51,16 @@ celulares.
 | Caminho | Função |
 | --- | --- |
 | `main.py` | Servidor local e busca no TMDB |
-| `site/js/app.js` | Telas e ações |
-| `site/js/dados.js` | Armazenamento, notas e backup |
-| `site/js/musica.js` | Valsa 8-bit original e música escolhida pelo casal |
-| `site/js/youtube.js` | Player oficial do YouTube (música padrão) |
-| `site/js/cena.js` | Animações da sessão e do "O filme presta!" |
-| `site/js/efeitos.js` | Sons 8-bit dos botões |
-| `site/js/looks.js` | Bonecos em camadas: tatuagens, roupas e acessórios |
-| `site/js/arte.js` | Pixel art da sala e dos cartazes |
-| `site/css/estilo.css` | Visual |
+| `site/js/app.js` | Ponto de partida: só liga as partes |
+| `site/js/nucleo/` | Dados salvos, janelas, telas, eventos e ícones |
+| `site/js/filmes/` | Lista do TMDB, cartazes, sorteio |
+| `site/js/diario/` | Sessões e notas |
+| `site/js/cinemas/` | Ranking de cinemas |
+| `site/js/casal/` | Bonecos, roupas, tatuagens e guarda-roupa |
+| `site/js/sala/` | Sala de cinema e animações |
+| `site/js/som/` | YouTube, valsa, arquivo do casal e sons dos botões |
+| `site/js/ajustes/` | Janela da engrenagem e backup |
+| `site/css/` | Um arquivo por parte da tela |
 | `site/img/` | Desenhos originais do Eriq e da Melissa (o site usa a cabeça) |
 | `.github/workflows/publicar.yml` | Publicação e atualização diária |
 

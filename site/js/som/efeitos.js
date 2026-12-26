@@ -1,14 +1,15 @@
 // Sons curtos dos botões, no estilo dos videogames antigos.
+import { guardarPreferencia, lerPreferencia } from '../nucleo/util.js';
+
 const CHAVE = 'ocinepresta-botoes';
 let ctx = null;
-let ligado = true;
-try { ligado = localStorage.getItem(CHAVE) !== 'nao'; } catch { /* fica ligado */ }
+let ligado = lerPreferencia(CHAVE) !== 'nao';
 
 export const efeitosLigados = () => ligado;
 
 export function ligarEfeitos(sim) {
   ligado = sim;
-  try { localStorage.setItem(CHAVE, sim ? 'sim' : 'nao'); } catch { /* vale só nesta visita */ }
+  guardarPreferencia(CHAVE, sim ? 'sim' : 'nao');
 }
 
 // Cada som é uma lista de [frequência, duração em segundos].

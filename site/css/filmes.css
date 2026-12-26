@@ -1,0 +1,17 @@
+/* Cartazes */
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.filtros button { min-height: 44px; padding: 6px 14px; background: none; border: 2px solid #6a529c; color: var(--lilas); }
+.filtros button[aria-pressed=true] { background: var(--ingresso); border-color: var(--ingresso); color: var(--tinta); }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 24px 16px; }
+.filme { position: relative; }
+.abrir { display: block; width: 100%; padding: 0; background: none; border: 0; text-align: left; }
+.abrir strong { display: block; margin-top: 10px; line-height: 1.2; }
+.abrir small { color: var(--lilas); }
+.cartaz { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: var(--sala); }
+.abrir .cartaz { border: 4px solid var(--ingresso); }
+.abrir:hover .cartaz { border-color: var(--pipoca); }
+.querer { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: var(--ingresso); }
+
+.coracoes { display: inline-flex; gap: 3px; }
+.coracao { display: block; width: 20px; fill: #cbb9ae; }
+.coracao.cheio { fill: var(--veludo); }

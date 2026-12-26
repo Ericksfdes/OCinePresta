@@ -1,40 +1,7 @@
+import { CORES } from './roupas.js';
+import { TATUAGENS } from './tatuagens.js';
+
 // Bonecos em camadas: a cabeça vem do desenho original; corpo, tatuagens e roupas são pintados aqui.
-export const CORES = {
-  preto: '#2a272e', branco: '#f4efe4', cinza: '#8b8794', vermelho: '#c22a4b', roxo: '#6a3fa0',
-  azul: '#2f5f9f', verde: '#3f7a54', areia: '#cdb38b', rosa: '#ef9ab8', laranja: '#e07b2c',
-};
-
-// Cada item do look: [campo, título, opções]. "cor" indica uma paleta.
-export const PECAS = [
-  ['cima', 'Parte de cima', { camiseta: 'Camiseta oversized', moletom: 'Moletom', cortavento: 'Corta-vento', regata: 'Regata de basquete', telinha: 'Manga de telinha' }],
-  ['corCima', 'Cor de cima', 'cor'],
-  ['estampa', 'Estampa', { nenhuma: 'Lisa', raio: 'Raio', coracao: 'Coração', estrela: 'Estrela', listras: 'Listras' }],
-  ['baixo', 'Parte de baixo', { bermuda: 'Bermuda', cargo: 'Calça cargo', baggy: 'Jeans baggy' }],
-  ['corBaixo', 'Cor de baixo', 'cor'],
-  ['corTenis', 'Tênis', 'cor'],
-  ['cabeca', 'Cabeça', { nada: 'Nada', bone: 'Boné', touca: 'Touca' }],
-  ['corCabeca', 'Cor do boné ou da touca', 'cor'],
-  ['corrente', 'Corrente', { sim: 'Com corrente', nao: 'Sem corrente' }],
-];
-
-const PADRAO = [
-  { cima: 'camiseta', corCima: 'branco', estampa: 'raio', baixo: 'bermuda', corBaixo: 'preto', corTenis: 'branco', cabeca: 'nada', corCabeca: 'preto', corrente: 'sim' },
-  { cima: 'camiseta', corCima: 'preto', estampa: 'coracao', baixo: 'bermuda', corBaixo: 'cinza', corTenis: 'vermelho', cabeca: 'nada', corCabeca: 'roxo', corrente: 'nao' },
-];
-
-export const opcoes = (tipo) => (tipo === 'cor' ? CORES : tipo);
-
-export function normalizarLook(bruto, p) {
-  const b = bruto && typeof bruto === 'object' ? bruto : {};
-  return Object.fromEntries(PECAS.map(([campo, , tipo]) =>
-    [campo, typeof b[campo] === 'string' && Object.hasOwn(opcoes(tipo), b[campo]) ? b[campo] : PADRAO[p][campo]]));
-}
-
-export const sortearLook = () => Object.fromEntries(PECAS.map(([campo, , tipo]) => {
-  const ids = Object.keys(opcoes(tipo));
-  return [campo, ids[Math.floor(Math.random() * ids.length)]];
-}));
-
 const PESSOAS = [
   { arquivo: 'img/eriq.png', largura: 32, x: 3, pele: '#e6a679' },
   { arquivo: 'img/melissa.png', largura: 36, x: 5, pele: '#f5c2a7' },
@@ -57,22 +24,9 @@ const TOUCA = ['......KKKKKKK', '....KKHHHhHHH', '...KHHhHHhHHh', '..KHHhHHhHHhH
 const ESTAMPAS = {
   raio: ['...##', '..##.', '.####', '..##.', '.##..', '.#...'],
   coracao: ['.#.#.', '#####', '#####', '.###.', '..#..'],
+  orbita: ['..###..', '##.#.##', '#.###.#', '##.#.##', '..###..'],
   estrela: ['..#..', '#####', '.###.', '##.##'],
 };
-
-// Tatuagens, no lado anatômico: a esquerda da pessoa fica à direita de quem olha.
-// Colunas de fora para dentro. # preto, v vermelho.
-const TATUAGENS = [
-  {
-    bracoEsquerdo: ['##.#', '#.##', '####', '.###', '##.#', '###.', '#.##', '####', '##.#', '.##.', '#.#.'],
-    pernaDireita: ['##.###', '#.##.#', '####.#', '.##.##'],
-  },
-  {
-    bracoEsquerdo: ['.v..', 'vvv.', '.vv.', '..v.', '.v..', 'vv.v', 'vvv.', '.vv.', '..v.', '.v..', '....'],
-    bracoDireito: ['....', '.#..', '#.#.', '.#..', '....', '.##.', '#..#', '.##.', '..#.', '.#..', '....'],
-    pernaDireita: ['##....', '#.#...', '.###..', '..#...'],
-  },
-];
 
 function misturar(cor, alvo, quanto) {
   const n = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -120,13 +74,18 @@ function vestir(ctx, p, look, desenho, deCostas = false) {
   const ponto = (x, y, cor) => { ctx.fillStyle = cor; ctx.fillRect(x0 + x, y, 1, 1); };
   const par = (x, y, cor) => { ponto(x, y, cor); ponto(25 - x, y, cor); };
   const mangaLonga = look.cima === 'moletom' || look.cima === 'cortavento';
-  const bermuda = look.baixo === 'bermuda';
+  const saia = look.baixo === 'saia';
+  const bermuda = look.baixo === 'bermuda' || saia; // canela à mostra
   const tinta = (marca) => (marca === 'v' ? '#c4283c' : misturar(pele, '#1d2430', 0.82));
 
   ctx.clearRect(0, 0, largura, ALTURA);
   ctx.drawImage(desenho, 0, 0);
   recortarCabeca(ctx, p, largura);
   if (deCostas) cobrirRosto(ctx, p, largura);
+
+  // Tecido transparente: a pele aparece por trás, com um floral mais escuro.
+  const renda = (x, y) => ((x * 3 + y * 5) % 7 < 2 ? escurecer(cima) : misturar(cima, pele, 0.3));
+  const onca = (x, y) => ((x * 5 + y * 3) % 7 < 3 ? '#2b1a14' : '#9a6238');
 
   // pele: linha da tatuagem e coluna, contando de fora para dentro
   function corPele(lado, parte, linha, coluna) {
@@ -144,7 +103,8 @@ function vestir(ctx, p, look, desenho, deCostas = false) {
       if (letra === '.') continue;
       const braco = () => corPele(lado, 'braco', j - 1, c - 1);
       const manga = () => {
-        if (look.cima === 'regata') return braco();
+        if (look.cima === 'regata' || (look.cima === 'semmanga' && j > 3)) return braco();
+        if (look.cima === 'renda') return renda(x, y);
         if (look.cima === 'telinha') return (x + y) % 2 ? cima : braco();
         if (look.cima === 'cortavento') return j < 5 ? contraste(cima) : cima;
         return cima;
@@ -153,13 +113,15 @@ function vestir(ctx, p, look, desenho, deCostas = false) {
       if (letra === 'N') cor = escurecer(pele);
       if (letra === 'C') cor = look.cima === 'regata' && c > 9 ? pele : escurecer(cima);
       if (letra === 'T') cor = look.cima === 'cortavento' && j < 5 ? contraste(cima) : cima;
+      if (letra === 'T' && look.cima === 'renda' && (j < 4 || j > 9)) cor = renda(x, y);
       if (letra === 't') cor = escurecer(cima);
       if (letra === 'A') cor = manga();
-      if (letra === 'a') cor = look.cima === 'camiseta' ? escurecer(cima) : manga();
-      if (letra === 'F') cor = mangaLonga ? cima : look.cima === 'telinha' ? manga() : braco();
+      if (letra === 'a') cor = ['camiseta', 'mecanico', 'onca'].includes(look.cima) ? escurecer(cima) : manga();
+      if (letra === 'F') cor = mangaLonga ? cima : look.cima === 'telinha' ? manga() : look.cima === 'onca' ? onca(x, y) : braco();
       if (letra === 'G') cor = mangaLonga && j === 11 ? escurecer(cima) : pele;
       if (letra === 'P') cor = baixo;
       if (letra === 'p' || letra === 'Q') cor = bermuda || letra === 'p' ? escurecer(baixo) : baixo;
+      if (letra === 'Q' && saia) cor = corPele(lado, 'coxa', 0, c - 5);
       if (letra === 'L') cor = bermuda ? corPele(lado, 'perna', j - 18, c - 5) : baixo;
       if (letra === 'M') cor = bermuda ? '#f4efe4' : escurecer(baixo);
       if (letra === 'B') cor = c === 6 || c === 8 ? contraste(tenis) : tenis;
@@ -169,6 +131,29 @@ function vestir(ctx, p, look, desenho, deCostas = false) {
   });
 
   // Detalhes de cada peça
+  if (saia) {
+    for (let y = 14; y < 17; y += 1) for (let x = 5; x < 13; x += 1) par(x, TOPO + y, y === 16 ? escurecer(baixo) : baixo);
+    // A tatuagem da coxa continua logo abaixo do joelho da saia.
+    for (const lado of [0, 1]) for (let c = 0; c < 6; c += 1) {
+      const nome = lado ? 'coxaEsquerda' : 'coxaDireita';
+      if ((TATUAGENS[p][nome]?.[1]?.[c] ?? '.') !== '.') ponto(lado ? 20 - c : 5 + c, TOPO + 18, tinta('#'));
+    }
+  }
+  if (look.bolsa === 'pelo') {
+    ['..###..', '.#...#.', '.#####.', '#######', '#######', '#######', '.#####.'].forEach((l, j) => [...l].forEach((m, i) => {
+      if (m === '#') ponto(20 + i, TOPO + 11 + j, (i * 3 + j * 5) % 4 === 0 ? '#8c2a44' : '#5a1428');
+    }));
+  }
+  if (look.cima === 'mecanico' && !deCostas) {
+    const gola = misturar(cima, '#ffffff', 0.2);
+    // Gola aberta, botões e o emblema oval no peito
+    par(12, TOPO + 1, pele); par(11, TOPO + 1, pele); par(12, TOPO + 2, pele);
+    par(9, TOPO + 1, gola); par(10, TOPO + 1, gola); par(10, TOPO + 2, gola); par(11, TOPO + 2, gola); par(11, TOPO + 3, gola);
+    for (let y = 3; y < 13; y += 1) ponto(12, TOPO + y, y % 3 ? escurecer(cima) : gola);
+    const linha = clara(cima) ? '#2a272e' : '#f4efe4';
+    ['.###.', '#...#', '.###.'].forEach((l, j) => [...l].forEach((m, i) => { if (m === '#') ponto(14 + i, TOPO + 5 + j, linha); }));
+    ponto(15, TOPO + 6, linha); ponto(17, TOPO + 6, linha);
+  }
   if (look.cima === 'moletom' && !deCostas) {
     for (let x = 6; x < 13; x += 1) par(x, TOPO + 2, x < 9 ? cima : escurecer(cima));
     for (let x = 8; x < 13; x += 1) par(x, TOPO + 9, escurecer(cima));
@@ -186,17 +171,20 @@ function vestir(ctx, p, look, desenho, deCostas = false) {
   }
   if (look.baixo === 'baggy' && !deCostas) {
     for (let y = 17; y < 22; y += 1) { par(3, TOPO + y, contorno); par(4, TOPO + y, baixo); }
-    for (const y of [15, 16, 17, 18, 19]) for (const x of [7, 8]) par(x, TOPO + y, misturar(baixo, '#ffffff', 0.25));
-    par(8, TOPO + 18, pele);
+    const preta = look.corBaixo === 'preto';
+    for (const y of [15, 16, 17, 18, 19]) for (const x of [7, 8]) par(x, TOPO + y, misturar(baixo, '#ffffff', preta ? 0.08 : 0.25));
+    if (preta) { for (let x = 5; x < 13; x += 1) par(x, TOPO + 14, '#17121f'); par(12, TOPO + 14, '#c9ccd4'); } // cinto
+    else par(8, TOPO + 18, pele);
   }
   const corEstampa = contraste(cima);
-  if (deCostas) { /* estampa só na frente */ } else if (look.estampa === 'listras') {
+  // Na camisa de mecânico a frente tem emblema: a estampa vai nas costas.
+  if (deCostas !== (look.cima === 'mecanico')) { /* este lado é liso */ } else if (look.estampa === 'listras') {
     for (const y of [6, 8]) for (let x = 6; x < 13; x += 1) par(x, TOPO + y, corEstampa);
   } else {
     // No corta-vento o zíper ocupa o meio: a estampa vai para o peito.
-    const dx = look.cima === 'cortavento' ? 14 : 10;
+    const dx = look.cima === 'cortavento' ? 14 : look.estampa === 'orbita' ? 9 : 10;
     ESTAMPAS[look.estampa]?.forEach((l, j) => [...l].forEach((m, i) => {
-      if (m === '#') ponto(dx + i, TOPO + (look.cima === 'moletom' ? 4 : 5) + j, corEstampa);
+      if (m === '#') ponto(dx + i, TOPO + (look.cima === 'moletom' ? 4 : 5) + j, look.estampa === 'orbita' ? misturar(corEstampa, '#9be3ff', 0.75) : corEstampa);
     }));
   }
   if (look.corrente === 'sim' && !deCostas) {

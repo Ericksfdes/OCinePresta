@@ -1,0 +1,15 @@
+/* Provador de looks */
+.provador { position: sticky; top: -20px; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; padding-bottom: 6px; background: var(--ingresso); }
+.provador button { display: grid; justify-items: center; gap: 4px; padding: 10px; border: 4px solid transparent; background: var(--lilas); }
+.provador button[aria-pressed=true] { border-color: var(--veludo); }
+.provador canvas { height: 156px; }
+#look { margin-top: 18px; }
+#look fieldset { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0 0; border: 0; }
+#look legend { padding: 0; }
+#look label { position: relative; display: block; }
+#look input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+#look span { display: grid; place-items: center; min-height: 44px; padding: 4px 12px; border: 2px solid var(--lilas); }
+#look .cores span { width: 44px; padding: 0; border-color: var(--tinta-suave); background: var(--cor); }
+#look .pecas input:checked + span { background: var(--tinta); border-color: var(--tinta); color: var(--ingresso); }
+#look .cores input:checked + span { box-shadow: 0 0 0 2px var(--ingresso) inset, 0 0 0 3px var(--veludo); border-color: var(--veludo); }
+#look input:focus-visible + span { outline: 3px solid var(--veludo); outline-offset: 3px; }

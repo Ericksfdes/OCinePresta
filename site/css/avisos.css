@@ -1,0 +1,5 @@
+#aviso {
+  position: fixed; left: 50%; bottom: 20px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px;
+  transform: translateX(-50%); background: var(--pipoca); color: var(--tinta); visibility: hidden; z-index: 5;
+}
+#aviso.visivel { visibility: visible; }
