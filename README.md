@@ -42,9 +42,18 @@ reativar na aba Actions.
 
 ## Onde ficam as notas
 
-No navegador de cada aparelho (`localStorage`). Em Ajustes (engrenagem) dá para baixar um
-backup e restaurar em outro. Ainda não há sincronização automática entre dois
-celulares.
+No navegador de cada aparelho e, com o Firebase ligado, também na nuvem. Cada
+aparelho recebe um código de acesso; quem usa o mesmo código vê as mesmas notas.
+
+Para ligar a nuvem (grátis):
+
+1. Em https://console.firebase.google.com, crie um projeto.
+2. Abra Realtime Database, crie o banco e escolha o **modo bloqueado**.
+3. Na aba Regras, cole o conteúdo de `firebase-regras.json` e publique.
+4. Copie o endereço do banco para `site/js/nuvem/config.js` e envie ao GitHub.
+5. No site, em Ajustes, use **Enviar convite** e abra o link no outro celular.
+
+O código funciona como uma senha: não publique o convite.
 
 ## Estrutura
 
@@ -59,6 +68,7 @@ celulares.
 | `site/js/casal/` | Bonecos, roupas, tatuagens e guarda-roupa |
 | `site/js/sala/` | Sala de cinema e animações |
 | `site/js/som/` | YouTube, valsa, arquivo do casal e sons dos botões |
+| `site/js/nuvem/` | Código do casal e sincronização |
 | `site/js/ajustes/` | Janela da engrenagem e backup |
 | `site/css/` | Um arquivo por parte da tela |
 | `site/img/` | Desenhos originais do Eriq e da Melissa (o site usa a cabeça) |

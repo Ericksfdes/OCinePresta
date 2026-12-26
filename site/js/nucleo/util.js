@@ -10,6 +10,14 @@ export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 export function lerPreferencia(chave) {
   try { return localStorage.getItem(chave); } catch { return null; }
 }
+// Apaga as preferências do site, menos as que estiverem em "manter".
+export function esquecerPreferencias(manter) {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('ocinepresta-') && !manter.includes(k))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch { /* nada guardado */ }
+}
 export function guardarPreferencia(chave, valor) {
   try { localStorage.setItem(chave, valor); } catch { /* vale só nesta visita */ }
 }

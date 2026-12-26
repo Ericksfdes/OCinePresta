@@ -39,3 +39,7 @@ dialog h3 + p { margin: 6px 0 14px; }
 .chave input:checked::after { left: 29px; }
 .cabeca + h3 { margin-top: 0; }
 #janela form[data-tipo=nomes] { margin-top: 8px; }
+#janela > p + p, #janela > p + .acoes { margin-top: 12px; }
+#janela form[data-tipo=entrar-casal] { margin-top: 18px; }
+.codigo { padding: 10px 12px; background: #fff; border: 2px solid var(--lilas); font-family: monospace; overflow-wrap: anywhere; user-select: all; }
+#janela .codigo { margin-bottom: 14px; }

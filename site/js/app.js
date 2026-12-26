@@ -9,6 +9,7 @@ import { estado } from './nucleo/estado.js';
 import { iconeEngrenagem } from './nucleo/icones.js';
 import { mostrar } from './nucleo/telas.js';
 import { $ } from './nucleo/util.js';
+import { iniciarNuvem } from './nuvem/controles.js';
 import { iniciarSom } from './som/controles.js';
 
 $('#engrenagem').innerHTML = iconeEngrenagem();
@@ -16,3 +17,4 @@ mostrar();
 pintarBonecos(estado.looks);
 iniciarSom();
 iniciarFilmes();
+iniciarNuvem();

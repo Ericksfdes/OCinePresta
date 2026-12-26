@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "casais": {
+      "$codigo": {
+        ".read": "$codigo.length >= 24",
+        ".write": "$codigo.length >= 24",
+        "$chave": {
+          ".validate": "newData.hasChildren(['t', 'v']) && newData.child('t').isNumber() && newData.child('v').isString() && newData.child('v').val().length < 5000 && (!data.exists() || newData.child('t').val() >= data.child('t').val())"
+        }
+      }
+    }
+  }
+}

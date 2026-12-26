@@ -9,3 +9,4 @@
 .botao input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .botao:focus-within { outline: 3px solid var(--pipoca); outline-offset: 3px; }
 .acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.botao.perigo { background: var(--veludo); color: #fff; box-shadow: 0 4px 0 var(--veludo-escuro); }

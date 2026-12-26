@@ -58,23 +58,109 @@ export function hoje() {
     .map((n) => String(n).padStart(2, '0')).join('-');
 }
 
+// ---------- marcas de tempo ----------
+// Cada item (nome, look, filme desejado, cinema, sessão) guarda quando mudou.
+// Assim dois aparelhos se juntam item a item: vence o mais novo, e nada se perde.
+const paraEntradas = (e) => new Map([
+  ['nomes', e.nomes], ['look0', e.looks[0]], ['look1', e.looks[1]],
+  ...e.quero.map((id) => [`q:${id}`, true]),
+  ...e.cinemas.map((c) => [`c:${c.id}`, c]),
+  ...e.sessoes.map((s) => [`s:${s.id}`, s]),
+].map(([k, v]) => [k, JSON.stringify(v)]));
+
+function deEntradas(entradas) {
+  const ler = (k) => (entradas.has(k) ? JSON.parse(entradas.get(k)) : null);
+  const itens = (prefixo) => [...entradas.keys()].filter((k) => k.startsWith(prefixo));
+  return normalizar({
+    nomes: ler('nomes'),
+    looks: [ler('look0'), ler('look1')],
+    quero: itens('q:').map((k) => k.slice(2)),
+    cinemas: itens('c:').map(ler),
+    sessoes: itens('s:').map(ler),
+  });
+}
+
+const lerMarcas = (v) => Object.fromEntries(Object.entries(objeto(v)).filter(([, n]) => Number.isFinite(n)));
+
 function carregar() {
   try {
-    return normalizar(JSON.parse(localStorage.getItem(CHAVE)));
+    const bruto = JSON.parse(localStorage.getItem(CHAVE));
+    const e = normalizar(bruto);
+    // Dados de antes das marcas entram como "bem antigos", mas valem mais que o padrão.
+    const antigas = bruto && !bruto.marcas ? Object.fromEntries([...paraEntradas(e).keys()].map((k) => [k, 1])) : {};
+    return [e, bruto?.marcas ? lerMarcas(bruto.marcas) : antigas];
   } catch {
-    return normalizar(null);
+    return [normalizar(null), {}];
   }
 }
 
-export const estado = carregar();
+const [inicial, marcas] = carregar();
+export const estado = inicial;
+let retrato = paraEntradas(estado);
+const ouvintes = [];
+export const aoSalvar = (f) => ouvintes.push(f);
 
-export function salvar() {
+function escrever() {
   try {
-    localStorage.setItem(CHAVE, JSON.stringify(estado));
+    localStorage.setItem(CHAVE, JSON.stringify({ ...estado, marcas }));
     return true;
   } catch {
     return false;
   }
+}
+
+export function salvar() {
+  const agora = paraEntradas(estado);
+  for (const k of new Set([...retrato.keys(), ...agora.keys()])) {
+    if (retrato.get(k) !== agora.get(k)) marcas[k] = Math.max(Date.now(), (marcas[k] || 0) + 1);
+  }
+  retrato = agora;
+  const ok = escrever();
+  ouvintes.forEach((f) => f());
+  return ok;
+}
+
+// Pacote: { chave: { t: quando mudou, v: valor em JSON, ou '' se foi apagado } }
+export function empacotar(maisNovoQue = {}) {
+  return Object.fromEntries(Object.entries(marcas)
+    .filter(([k, t]) => t > (maisNovoQue[k]?.t || 0))
+    .map(([k, t]) => [k, { t, v: retrato.get(k) || '' }]));
+}
+
+// Junta o que veio de outro aparelho ou aba. Diz se algo mudou aqui.
+export function juntar(pacote) {
+  const novos = Object.entries(objeto(pacote)).filter(([k, x]) =>
+    Number.isFinite(x?.t) && typeof x.v === 'string' && x.t > (marcas[k] || 0));
+  if (!novos.length) return false;
+  const entradas = new Map(retrato);
+  for (const [k, { t, v }] of novos) {
+    try {
+      if (v) { JSON.parse(v); entradas.set(k, v); } else entradas.delete(k);
+      marcas[k] = t;
+    } catch { /* item estragado: ignora só ele */ }
+  }
+  Object.assign(estado, deEntradas(entradas));
+  retrato = paraEntradas(estado);
+  escrever();
+  return true;
+}
+
+// Outra aba aberta salvou: junta, para uma não apagar as notas da outra.
+export function aoMudarEmOutraAba(avisar) {
+  addEventListener('storage', (e) => {
+    if (e.key !== CHAVE || !e.newValue) return;
+    try {
+      const bruto = JSON.parse(e.newValue);
+      const entradas = paraEntradas(normalizar(bruto));
+      const pacote = Object.entries(lerMarcas(bruto.marcas)).map(([k, t]) => [k, { t, v: entradas.get(k) || '' }]);
+      if (juntar(Object.fromEntries(pacote))) avisar();
+    } catch { /* outra aba com dado inválido */ }
+  });
+}
+
+export function limparTudo() {
+  Object.assign(estado, normalizar(null));
+  return salvar();
 }
 
 export function gravar(colecao, item) {
