@@ -1,0 +1,99 @@
+{
+  "fonte": "exemplo",
+  "atualizado": "",
+  "filmes": [
+    {
+      "id": "exemplo-1",
+      "titulo": "Dois Ingressos para Marte",
+      "sinopse": "Um casal ganha a última viagem do ano e descobre que os assentos são em naves diferentes.",
+      "generos": [
+        "Ficção científica",
+        "Romance"
+      ],
+      "estreia": "",
+      "cartaz": "",
+      "status": "cartaz"
+    },
+    {
+      "id": "exemplo-2",
+      "titulo": "O Fantasma da Fila F",
+      "sinopse": "Toda sexta, a poltrona F13 aparece ocupada. O lanterninha resolve descobrir por quem.",
+      "generos": [
+        "Terror",
+        "Comédia"
+      ],
+      "estreia": "",
+      "cartaz": "",
+      "status": "cartaz"
+    },
+    {
+      "id": "exemplo-3",
+      "titulo": "Beijo no Intervalo",
+      "sinopse": "Dois projecionistas rivais dividem a mesma cabine durante uma única noite.",
+      "generos": [
+        "Romance"
+      ],
+      "estreia": "",
+      "cartaz": "",
+      "status": "cartaz"
+    },
+    {
+      "id": "exemplo-4",
+      "titulo": "A Espada de Pipoca",
+      "sinopse": "Uma cozinheira parte em busca do milho lendário que alimentou um reino inteiro.",
+      "generos": [
+        "Aventura",
+        "Fantasia"
+      ],
+      "estreia": "",
+      "cartaz": "",
+      "status": "cartaz"
+    },
+    {
+      "id": "exemplo-5",
+      "titulo": "Quem Apagou a Luz?",
+      "sinopse": "A energia cai no meio da estreia e o rolo do filme some. Todos na sala são suspeitos.",
+      "generos": [
+        "Mistério"
+      ],
+      "estreia": "",
+      "cartaz": "",
+      "status": "cartaz"
+    },
+    {
+      "id": "exemplo-6",
+      "titulo": "Rindo na Última Fila",
+      "sinopse": "Um grupo de amigos tenta assistir a um drama sem cair na gargalhada.",
+      "generos": [
+        "Comédia"
+      ],
+      "estreia": "",
+      "cartaz": "",
+      "status": "cartaz"
+    },
+    {
+      "id": "exemplo-7",
+      "titulo": "Cometa de Domingo",
+      "sinopse": "Uma astrônoma tem um fim de semana para mostrar o cometa ao pai.",
+      "generos": [
+        "Drama",
+        "Ficção científica"
+      ],
+      "estreia": "",
+      "cartaz": "",
+      "status": "breve"
+    },
+    {
+      "id": "exemplo-8",
+      "titulo": "O Último Drive-in",
+      "sinopse": "A cidade se junta para salvar a única tela a céu aberto da região.",
+      "generos": [
+        "Drama",
+        "Romance"
+      ],
+      "estreia": "",
+      "cartaz": "",
+      "status": "breve"
+    }
+  ]
+}

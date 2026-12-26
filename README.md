@@ -1,0 +1,62 @@
+# OCinePresta
+
+Site em pixel art para casais que gostam de cinema: filmes em cartaz, sorteio do
+filme da noite, diário de sessões com a nota de cada um e ranking de cinemas.
+
+Site: https://ericksfdes.github.io/OCinePresta-/
+
+HTML, CSS e JavaScript puros, sem instalação. O Python só abre o site no
+computador e busca os filmes.
+
+## Abrir no computador
+
+```
+python main.py
+```
+
+Depois acesse http://localhost:8000. Abrir o `index.html` direto não funciona,
+porque o navegador bloqueia os módulos JavaScript fora de um servidor.
+
+## Ligar os filmes reais
+
+O projeto vem com filmes inventados. Para mostrar o que está em cartaz no Brasil:
+
+1. Crie uma conta em https://www.themoviedb.org e gere uma chave em
+   Configurações > API.
+2. Copie `.env.example` para `.env` e cole a chave depois de `TMDB_API_KEY=`.
+3. Rode `python main.py atualizar`.
+
+O `.env` está no `.gitignore`. Não coloque a chave em nenhum arquivo de `site/`.
+
+## Publicar no GitHub Pages
+
+1. Envie o projeto para um repositório público no GitHub, no branch `main`.
+2. Em Settings > Pages, escolha **GitHub Actions** como Source.
+3. Em Settings > Secrets and variables > Actions, crie o secret `TMDB_API_KEY`.
+   Sem ele, o site publica a lista que estiver em `site/dados/filmes.json`.
+4. Em Actions > Publicar site, clique em **Run workflow**.
+
+O site é publicado a cada push e atualiza os filmes todo dia por volta das 6h.
+O GitHub pausa o agendamento após 60 dias sem atividade no repositório; basta
+reativar na aba Actions.
+
+## Onde ficam as notas
+
+No navegador de cada aparelho (`localStorage`). Em Ajustes dá para baixar um
+backup e restaurar em outro. Ainda não há sincronização automática entre dois
+celulares.
+
+## Estrutura
+
+| Caminho | Função |
+| --- | --- |
+| `main.py` | Servidor local e busca no TMDB |
+| `site/js/app.js` | Telas e ações |
+| `site/js/dados.js` | Armazenamento, notas e backup |
+| `site/js/arte.js` | Pixel art da sala e dos cartazes |
+| `site/css/estilo.css` | Visual |
+| `site/img/` | Bonecos do Eriq e da Melissa |
+| `.github/workflows/publicar.yml` | Publicação e atualização diária |
+
+Os dados de filmes vêm do TMDB. Este produto usa a API do TMDB, mas não é
+endossado nem certificado pelo TMDB.
