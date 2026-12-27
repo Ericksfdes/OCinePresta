@@ -1,17 +1,20 @@
-// Decide o que toca: vídeo do YouTube (padrão), valsa do site ou arquivo do casal.
+// Decide o que toca: vídeo do YouTube (padrão), caixinha de música do site ou arquivo do casal.
 import { guardarPreferencia, lerPreferencia } from '../nucleo/util.js';
 import { guardarArquivo, lerArquivo } from './arquivo.js';
-import { DURACAO, agendarVolta } from './valsa.js';
+import { VERSOES } from './caixinha.js';
+import { COMPOSICOES } from './composicoes.js';
+import { pararCaixinha, tocarCaixinha } from './tocador.js';
 import { fecharVideo, observar, pausarVideo, tocarVideo } from './youtube.js';
 
 const OPCAO = 'ocinepresta-opcao';
-let ctx = null;
-let proxima = 0;
-let relogio = 0;
+const VERSAO = 'ocinepresta-versao';
+const daCaixinha = (id) => Object.hasOwn(COMPOSICOES, id);
 let audio = null;
 export let tocando = false;
 export let nomeArquivo = '';
-export let opcao = 'youtube'; // 'youtube', 'valsa' ou 'arquivo'
+export let opcao = 'youtube'; // 'youtube', 'arquivo' ou uma das COMPOSICOES
+const versaoSalva = lerPreferencia(VERSAO);
+export let versao = Object.hasOwn(VERSOES, versaoSalva || '') ? versaoSalva : 'caixinha';
 
 function escolher(nova) {
   opcao = nova;
@@ -27,39 +30,24 @@ function usar(arquivo) {
 export async function carregarMusica() {
   try {
     const salva = lerPreferencia(OPCAO);
-    if (salva === 'valsa') opcao = salva;
+    if (daCaixinha(salva || '')) opcao = salva;
     const arquivo = await lerArquivo();
     if (!arquivo || audio) return;
     usar(arquivo);
     if (salva === 'arquivo') opcao = salva;
-  } catch { /* sem IndexedDB, fica a valsa */ }
-}
-
-function agendar() {
-  if (proxima - ctx.currentTime < 2) {
-    agendarVolta(ctx, ctx.destination, proxima);
-    proxima += DURACAO;
-  }
+  } catch { /* sem IndexedDB, fica a caixinha */ }
 }
 
 async function soar() {
   if (opcao === 'youtube') { tocarVideo(); return undefined; }
   if (opcao === 'arquivo') return audio.play();
-  if (!ctx) {
-    ctx = new AudioContext();
-    proxima = ctx.currentTime + 0.1;
-  }
-  agendar();
-  clearInterval(relogio);
-  relogio = setInterval(agendar, 500);
-  return ctx.resume();
+  return tocarCaixinha(opcao, versao);
 }
 
 function calar() {
   pausarVideo();
   audio?.pause();
-  clearInterval(relogio);
-  ctx?.suspend();
+  pararCaixinha();
 }
 
 export async function alternar() {
@@ -73,7 +61,7 @@ export async function alternar() {
   }
 }
 
-// Avisa a tela quando o player do YouTube muda sozinho. Sem vídeo, toca a valsa.
+// Avisa a tela quando o player do YouTube muda sozinho. Sem vídeo, toca a caixinha.
 export function aoMudarVideo(avisarTela) {
   observar((ligado) => {
     tocando = ligado;
@@ -97,6 +85,13 @@ export async function tocarOpcao(nova) {
     tocando = false;
     throw erro;
   }
+}
+
+// Troca o arranjo sem trocar a melodia. Se nada da caixinha estiver tocando, só guarda a escolha.
+export async function trocarVersao(nova) {
+  versao = nova;
+  guardarPreferencia(VERSAO, nova);
+  if (tocando && daCaixinha(opcao)) await soar();
 }
 
 // Devolve false se tocou mas não coube no aparelho; lança erro se não for um áudio válido.

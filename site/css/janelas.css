@@ -43,3 +43,6 @@ dialog h3 + p { margin: 6px 0 14px; }
 #janela form[data-tipo=entrar-casal] { margin-top: 18px; }
 .codigo { padding: 10px 12px; background: #fff; border: 2px solid var(--lilas); font-family: monospace; overflow-wrap: anywhere; user-select: all; }
 #janela .codigo { margin-bottom: 14px; }
+#janela .versoes { margin: 10px 0; }
+#janela form[data-tipo=gravar-musica] { margin-top: 14px; }
+.notas { display: grid; gap: 8px; margin: 10px 0 20px; padding-left: 20px; list-style: square; }

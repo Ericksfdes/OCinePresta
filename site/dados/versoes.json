@@ -1,0 +1,26 @@
+[
+  {
+    "versao": "v1.1",
+    "data": "2026-12-27",
+    "titulo": "Caixinha de música",
+    "notas": [
+      "Quatro melodias de caixinha de música: três feitas para o site e O Lago dos Cisnes, de Tchaikovsky.",
+      "Cada melodia tem quatro versões: Caixinha, Lenta com eco, Baile e 8-bit.",
+      "Dá para baixar qualquer versão em áudio, em Ajustes.",
+      "Nova tela de Novidades, com o que mudou em cada versão."
+    ]
+  },
+  {
+    "versao": "v1.0",
+    "data": "2026-12-27",
+    "titulo": "Cinema, sofá e diário a dois",
+    "notas": [
+      "Filmes em cartaz e em breve no Brasil, com sorteio da sessão.",
+      "Modo sofá com os mais bem avaliados de cada streaming.",
+      "Diário com a nota de cada um e ranking de cinemas.",
+      "Guarda-roupa com streetwear e pijamas, separados por pessoa.",
+      "Notas salvas na nuvem e convite para ligar os dois celulares.",
+      "O site pergunta de quem é o celular na primeira visita."
+    ]
+  }
+]

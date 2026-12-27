@@ -24,9 +24,9 @@ const botoes = (acao) => `<div class="donos" role="group" aria-label="De quem é
 
 export const painelDono = () => `<h3>Este celular é de quem?</h3>${botoes('trocar-dono')}`;
 
-// Porta de entrada: só aparece enquanto o aparelho não tem dono.
+// Porta de entrada: só aparece enquanto o aparelho não tem dono. Diz se precisou perguntar.
 export function perguntarDono() {
-  if (atual !== null) return Promise.resolve();
+  if (atual !== null) return Promise.resolve(false);
   const porta = $('#porta');
   porta.innerHTML = `<h2 id="porta-titulo">De quem é este celular?</h2>
     <p>Assim a sua nota e as suas roupas aparecem primeiro. Dá para trocar em Ajustes.</p>${botoes('sou-eu')}`;
@@ -34,7 +34,7 @@ export function perguntarDono() {
   return new Promise((pronto) => {
     porta.addEventListener('close', () => {
       if (atual === null) porta.showModal(); // Esc não pula a pergunta
-      else pronto();
+      else pronto(true);
     });
   });
 }

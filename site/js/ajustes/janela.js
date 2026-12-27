@@ -10,6 +10,7 @@ import { painelNuvem } from '../nuvem/controles.js';
 import { nuvemLigada, sincronizar } from '../nuvem/sincronia.js';
 import { painelSom } from '../som/controles.js';
 import { guardarArquivo } from '../som/arquivo.js';
+import { CHAVE_NOVIDADES, painelNovidades } from './novidades.js';
 
 function janelaAjustes() {
   abrir('Ajustes', `<div id="painel-som">${painelSom()}</div>
@@ -23,6 +24,7 @@ function janelaAjustes() {
     <form data-tipo="nomes">
     <div class="dupla">${[0, 1].map((p) => `<label>Nome ${p + 1}<input name="nome${p}" maxlength="16" required value="${esc(estado.nomes[p])}"></label>`).join('')}</div>
     <div class="acoes"><button class="botao forte">Salvar</button></div></form>
+    ${painelNovidades()}
     <h3>Recomeçar</h3>
     <div class="acoes"><button class="botao perigo" data-acao="limpar">Limpar tudo</button></div>`);
 }
@@ -44,7 +46,7 @@ function perguntarLimpeza() {
 
 async function limpar() {
   if (!limparTudo()) { confirmarGravacao(false); return; }
-  esquecerPreferencias([CHAVE_CODIGO, CHAVE_DONO, 'ocinepresta-filmes', 'ocinepresta-streaming']);
+  esquecerPreferencias([CHAVE_CODIGO, CHAVE_DONO, CHAVE_NOVIDADES, 'ocinepresta-filmes', 'ocinepresta-streaming']);
   await Promise.allSettled([guardarArquivo(null), sincronizar()]);
   location.reload();
 }

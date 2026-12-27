@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # cria a release
   pages: write
   id-token: write
 
@@ -24,8 +24,20 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     env:
       TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
+      # Tudo sai por release: mudança nova precisa de versão nova em versoes.json.
+      - name: Conferir versão
+        if: github.event_name == 'push'
+        run: |
+          VERSAO=$(jq -r '.[0].versao' site/dados/versoes.json)
+          FEITA=$(gh api "repos/$GH_REPO/commits/$VERSAO" --jq .sha 2>/dev/null) || FEITA=
+          if [ -n "$FEITA" ] && [ "$FEITA" != "$GITHUB_SHA" ]; then
+            echo "::error::A $VERSAO já foi lançada. Acrescente uma versão em site/dados/versoes.json."
+            exit 1
+          fi
       - name: Atualizar filmes em cartaz
         if: env.TMDB_API_KEY != ''
         run: python3 main.py atualizar
@@ -41,3 +53,14 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+      # Cria no GitHub as releases que faltam, da mais antiga para a mais nova.
+      - name: Lançar release
+        run: |
+          NOVA=$(jq -r '.[0].versao' site/dados/versoes.json)
+          for V in $(jq -r 'reverse | .[].versao' site/dados/versoes.json); do
+            gh release view "$V" >/dev/null 2>&1 && continue
+            jq -r --arg v "$V" '.[] | select(.versao == $v) | .notas[] | "- " + .' site/dados/versoes.json > /tmp/notas.md
+            TITULO=$(jq -r --arg v "$V" '.[] | select(.versao == $v) | .versao + ": " + .titulo' site/dados/versoes.json)
+            ULTIMA=false; [ "$V" = "$NOVA" ] && ULTIMA=true
+            gh release create "$V" --target "$GITHUB_SHA" --title "$TITULO" --notes-file /tmp/notas.md --latest=$ULTIMA
+          done

@@ -37,7 +37,11 @@ O `.env` está no `.gitignore`. Não coloque a chave em nenhum arquivo de `site/
    Sem ele, o site publica a lista que estiver em `site/dados/filmes.json`.
 4. Em Actions > Publicar site, clique em **Run workflow**.
 
-O site é publicado a cada push e atualiza os filmes todo dia por volta das 6h.
+Para lançar uma versão, acrescente-a no topo de `site/dados/versoes.json` e envie
+para o `main`. O site é publicado, a release aparece no GitHub com as mesmas notas
+e o app mostra as novidades. Sem versão nova, a publicação para com um erro.
+
+O site atualiza os filmes todo dia por volta das 6h.
 O GitHub pausa o agendamento após 60 dias sem atividade no repositório; basta
 reativar na aba Actions.
 
@@ -69,9 +73,9 @@ O código funciona como uma senha: não publique o convite.
 | `site/js/cinemas/` | Ranking de cinemas |
 | `site/js/casal/` | Bonecos, roupas, tatuagens, guarda-roupa e dono do celular |
 | `site/js/sala/` | Sala de cinema e animações |
-| `site/js/som/` | YouTube, valsa, arquivo do casal e sons dos botões |
+| `site/js/som/` | YouTube, caixinha de música (melodias, versões e gravação), arquivo do casal e sons dos botões |
 | `site/js/nuvem/` | Código do casal e sincronização |
-| `site/js/ajustes/` | Janela da engrenagem e backup |
+| `site/js/ajustes/` | Janela da engrenagem, backup e novidades |
 | `site/css/` | Um arquivo por parte da tela |
 | `site/img/` | Desenhos originais do Eriq e da Melissa (o site usa a cabeça) |
 | `.github/workflows/publicar.yml` | Publicação e atualização diária |

@@ -5,6 +5,7 @@ import './diario/tela.js';
 import './cinemas/tela.js';
 import './casal/guarda-roupa.js';
 import './ajustes/janela.js';
+import { avisarNovidades } from './ajustes/novidades.js';
 import { perguntarDono } from './casal/dono.js';
 import { pintarBonecos } from './casal/bonecos.js';
 import { estado } from './nucleo/estado.js';
@@ -20,4 +21,7 @@ pintarBonecos(estado);
 iniciarSom();
 iniciarFilmes();
 // O convite do casal só aparece depois de saber de quem é o celular.
-perguntarDono().then(iniciarNuvem);
+perguntarDono().then((primeiraVisita) => {
+  iniciarNuvem();
+  avisarNovidades(primeiraVisita);
+});

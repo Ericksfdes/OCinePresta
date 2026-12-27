@@ -17,6 +17,6 @@ a.botao { display: inline-grid; place-items: center; text-decoration: none; }
 .donos [aria-pressed=true] { background: var(--pipoca); box-shadow: 0 4px 0 #c08a1e; }
 
 /* Troca de armário */
-.guardas button { border-color: var(--tinta); color: var(--tinta); }
-.guardas button[aria-pressed=true] { background: var(--tinta); border-color: var(--tinta); color: var(--ingresso); }
+.guardas button, .versoes button { border-color: var(--tinta); color: var(--tinta); }
+.guardas button[aria-pressed=true], .versoes button[aria-pressed=true] { background: var(--tinta); border-color: var(--tinta); color: var(--ingresso); }
 #de-quem { margin: 0 0 10px; }
