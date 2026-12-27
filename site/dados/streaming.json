@@ -1,0 +1,181 @@
+{
+ "fonte": "exemplo",
+ "atualizado": "",
+ "filmes": [
+  {
+   "id": "exemplo-casa-1",
+   "tipo": "filme",
+   "titulo": "Pipoca às Três da Manhã",
+   "sinopse": "Um casal promete ver só mais um episódio. A cidade inteira faz a mesma promessa.",
+   "generos": [
+    "Comédia",
+    "Romance"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.6,
+   "servicos": [
+    "netflix",
+    "globoplay"
+   ]
+  },
+  {
+   "id": "exemplo-casa-2",
+   "tipo": "serie",
+   "titulo": "O Prédio da Frente",
+   "sinopse": "Toda noite, a janela do sétimo andar repete o dia seguinte.",
+   "generos": [
+    "Mistério",
+    "Drama"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.9,
+   "servicos": [
+    "netflix"
+   ]
+  },
+  {
+   "id": "exemplo-casa-3",
+   "tipo": "filme",
+   "titulo": "Órbita de Domingo",
+   "sinopse": "Dois astronautas dividem a última tigela de brigadeiro da estação.",
+   "generos": [
+    "Ficção científica"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.4,
+   "servicos": [
+    "prime"
+   ]
+  },
+  {
+   "id": "exemplo-casa-4",
+   "tipo": "serie",
+   "titulo": "Delegacia do Bairro Alto",
+   "sinopse": "Uma detetive resolve casos pequenos que ninguém mais quer ouvir.",
+   "generos": [
+    "Crime",
+    "Comédia"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.1,
+   "servicos": [
+    "prime",
+    "max"
+   ]
+  },
+  {
+   "id": "exemplo-casa-5",
+   "tipo": "filme",
+   "titulo": "A Ilha dos Guarda-Chuvas",
+   "sinopse": "Uma menina e um pinguim procuram o dono de uma tempestade perdida.",
+   "generos": [
+    "Animação",
+    "Família"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.7,
+   "servicos": [
+    "disney"
+   ]
+  },
+  {
+   "id": "exemplo-casa-6",
+   "tipo": "serie",
+   "titulo": "Capas Emprestadas",
+   "sinopse": "Heróis aposentados precisam dividir a mesma lavanderia.",
+   "generos": [
+    "Ação",
+    "Comédia"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 7.9,
+   "servicos": [
+    "disney"
+   ]
+  },
+  {
+   "id": "exemplo-casa-7",
+   "tipo": "filme",
+   "titulo": "A Casa que Respira",
+   "sinopse": "A reforma ia durar um mês. As paredes discordaram.",
+   "generos": [
+    "Terror"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.0,
+   "servicos": [
+    "max"
+   ]
+  },
+  {
+   "id": "exemplo-casa-8",
+   "tipo": "serie",
+   "titulo": "Rua das Acácias, 80",
+   "sinopse": "Três famílias, um portão e quarenta anos de segredo.",
+   "generos": [
+    "Drama"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.3,
+   "servicos": [
+    "globoplay"
+   ]
+  },
+  {
+   "id": "exemplo-casa-9",
+   "tipo": "filme",
+   "titulo": "Carta para o Farol",
+   "sinopse": "Um faroleiro responde cartas que ainda não foram escritas.",
+   "generos": [
+    "Drama",
+    "Romance"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.2,
+   "servicos": [
+    "apple"
+   ]
+  },
+  {
+   "id": "exemplo-casa-10",
+   "tipo": "serie",
+   "titulo": "Poeira na Estrada",
+   "sinopse": "Dois irmãos cruzam o sertão com um caminhão e uma dívida.",
+   "generos": [
+    "Aventura",
+    "Drama"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.0,
+   "servicos": [
+    "paramount"
+   ]
+  },
+  {
+   "id": "exemplo-casa-11",
+   "tipo": "serie",
+   "titulo": "Espada de Papel",
+   "sinopse": "Um aprendiz luta com dobraduras que ganham vida à noite.",
+   "generos": [
+    "Animação",
+    "Fantasia"
+   ],
+   "estreia": "",
+   "cartaz": "",
+   "nota": 8.8,
+   "servicos": [
+    "crunchyroll"
+   ]
+  }
+ ]
+}

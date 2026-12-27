@@ -1,7 +1,9 @@
-// Animações da sessão: descer o corredor até a cortina fechar, e voltar de mãos dadas.
+// Animações da sessão. No cinema: descer o corredor até a cortina fechar, e voltar de mãos dadas.
+// No sofá: dar o play com a luz apagada, e comemorar pulando no sofá.
 import { ALTURA, costas, maosDadas } from '../casal/bonecos.js';
 import { carimbarCoracao } from '../nucleo/icones.js';
 import { tocarEfeito } from '../som/efeitos.js';
+import { casalNoSofa, fundoCasa } from '../sofa/cenario.js';
 import { cortinaDaFrente, fundoSala, prepararSala } from './cenario.js';
 
 const LARGURA = 192;
@@ -44,19 +46,41 @@ function voltar(ctx, t) {
   cortinaDaFrente(ctx, 1 - suave(t / 900));
 }
 
+function play(ctx, t) {
+  casalNoSofa(ctx, t);
+  // A sala escurece e só a TV fica acesa.
+  ctx.fillStyle = `rgba(16, 8, 36, ${0.55 * suave(t / 900)})`;
+  ctx.fillRect(0, 0, LARGURA, 128);
+  ctx.fillStyle = Math.floor(t / 260) % 2 ? '#fff4dc' : '#e6f3ff';
+  ctx.fillRect(6, 18, 96, 60);
+}
+
+function prestaEmCasa(ctx, t) {
+  for (let i = 0; i < 12; i += 1) {
+    const y = ((t / 28 + i * 37) % 140) - 10;
+    carimbarCoracao(ctx, 104 + (i * 29) % 80 + Math.sin(t / 400 + i) * 3, y, 1, i % 2 ? '#ff5c7f' : '#ffc2d1');
+  }
+  casalNoSofa(ctx, t, [Math.abs(Math.sin(t / 210)) * 7, Math.abs(Math.sin(t / 210 + 1)) * 7].map(Math.round));
+  const bate = Math.floor(t / 300) % 2;
+  carimbarCoracao(ctx, 144 - (bate ? 9 : 4), bate ? 40 : 45, bate ? 2 : 1, '#ff5c7f');
+}
+
 const CENAS = {
+  play: { desenhar: play, duracao: 3200, texto: 'Dá o play!', emCasa: true },
+  prestaEmCasa: { desenhar: prestaEmCasa, duracao: 6000, texto: 'Esse presta!', emCasa: true, presta: true },
   descer: { desenhar: descer, duracao: 3500, texto: 'Bom filme!', ate: 2700 },
-  voltar: { desenhar: voltar, duracao: 7000, texto: 'O filme presta!', apos: 1000 },
+  voltar: { desenhar: voltar, duracao: 7000, texto: 'O filme presta!', apos: 1000, presta: true },
 };
 
 // Toca uma cena por vez. Resolve quando acaba ou quando alguém toca para pular.
 function tocar(janela, nome) {
-  const { desenhar, duracao, texto, apos = 0, ate = Infinity } = CENAS[nome];
+  const { desenhar, duracao, texto, apos = 0, ate = Infinity, emCasa = false, presta = false } = CENAS[nome];
   const ctx = prepararSala(janela.querySelector('canvas'));
   const letreiro = janela.querySelector('.projecao');
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
   letreiro.textContent = '';
-  if (nome === 'voltar') tocarEfeito('presta');
+  janela.querySelector('.sala').classList.toggle('em-casa', emCasa);
+  if (presta) tocarEfeito('presta');
   return new Promise((fim) => {
     const inicio = performance.now();
     let acabou = false;
@@ -68,7 +92,7 @@ function tocar(janela, nome) {
       const t = performance.now() - inicio;
       if (t > duracao) { terminar(); return; }
       ctx.clearRect(0, 0, LARGURA, 128);
-      fundoSala(ctx);
+      (emCasa ? fundoCasa : fundoSala)(ctx, t);
       desenhar(ctx, parado ? 2200 : t);
       const escrito = t >= apos && t < ate ? texto : '';
       if (letreiro.textContent !== escrito) letreiro.textContent = escrito;

@@ -1,7 +1,7 @@
 # OCinePresta?
 
 Site em pixel art para casais que gostam de cinema: filmes em cartaz, sorteio do
-filme da noite, diário de sessões com a nota de cada um e ranking de cinemas.
+filme da noite, modo sofá com os melhores de cada streaming, diário de sessões com a nota de cada um e ranking de cinemas.
 
 Site: https://ericksfdes.github.io/OCinePresta/
 
@@ -19,7 +19,8 @@ porque o navegador bloqueia os módulos JavaScript fora de um servidor.
 
 ## Ligar os filmes reais
 
-O projeto vem com filmes inventados. Para mostrar o que está em cartaz no Brasil:
+O projeto vem com títulos inventados. Para mostrar o que está em cartaz e os mais
+bem avaliados de cada streaming no Brasil:
 
 1. Crie uma conta em https://www.themoviedb.org e gere uma chave em
    Configurações > API.
@@ -63,9 +64,10 @@ O código funciona como uma senha: não publique o convite.
 | `site/js/app.js` | Ponto de partida: só liga as partes |
 | `site/js/nucleo/` | Dados salvos, janelas, telas, eventos e ícones |
 | `site/js/filmes/` | Lista do TMDB, cartazes, sorteio |
+| `site/js/sofa/` | Modo sofá: streamings, lista e sala de casa |
 | `site/js/diario/` | Sessões e notas |
 | `site/js/cinemas/` | Ranking de cinemas |
-| `site/js/casal/` | Bonecos, roupas, tatuagens e guarda-roupa |
+| `site/js/casal/` | Bonecos, roupas, tatuagens, guarda-roupa e dono do celular |
 | `site/js/sala/` | Sala de cinema e animações |
 | `site/js/som/` | YouTube, valsa, arquivo do casal e sons dos botões |
 | `site/js/nuvem/` | Código do casal e sincronização |
@@ -74,5 +76,5 @@ O código funciona como uma senha: não publique o convite.
 | `site/img/` | Desenhos originais do Eriq e da Melissa (o site usa a cabeça) |
 | `.github/workflows/publicar.yml` | Publicação e atualização diária |
 
-Os dados de filmes vêm do TMDB. Este produto usa a API do TMDB, mas não é
+Os dados de filmes vêm do TMDB, e a informação de onde assistir vem do JustWatch. Este produto usa a API do TMDB, mas não é
 endossado nem certificado pelo TMDB.

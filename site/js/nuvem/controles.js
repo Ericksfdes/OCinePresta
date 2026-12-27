@@ -24,7 +24,7 @@ export const painelNuvem = () => (nuvemLigada ? `
   <div class="acoes"><button class="botao">Usar este código</button></div></form>` : '');
 
 function redesenhar() {
-  pintarBonecos(estado.looks);
+  pintarBonecos(estado);
   // Com uma janela aberta, espera fechar para não atrapalhar quem está digitando.
   if (janela.open) janela.addEventListener('close', mostrar, { once: true });
   else mostrar();

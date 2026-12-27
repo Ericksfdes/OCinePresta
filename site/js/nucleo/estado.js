@@ -23,7 +23,8 @@ function normalizar(bruto) {
   const nomes = (Array.isArray(b.nomes) ? b.nomes : []).map((n) => (/^Jogador [12]$/.test(n) ? '' : n));
   return {
     nomes: [texto(nomes[0], 16) || 'Eriq', texto(nomes[1], 16) || 'Melissa'],
-    looks: [0, 1].map((p) => normalizarLook(Array.isArray(b.looks) ? b.looks[p] : null, p)),
+    looks: [0, 1].map((p) => normalizarLook(Array.isArray(b.looks) ? b.looks[p] : null, p, 'rua')),
+    pijamas: [0, 1].map((p) => normalizarLook(Array.isArray(b.pijamas) ? b.pijamas[p] : null, p, 'casa')),
     quero: (Array.isArray(b.quero) ? b.quero : []).filter((id) => typeof id === 'string'),
     cinemas: lista(b.cinemas).map((c) => ({
       id: texto(c.id) || novoId(),
@@ -63,6 +64,7 @@ export function hoje() {
 // Assim dois aparelhos se juntam item a item: vence o mais novo, e nada se perde.
 const paraEntradas = (e) => new Map([
   ['nomes', e.nomes], ['look0', e.looks[0]], ['look1', e.looks[1]],
+  ['pijama0', e.pijamas[0]], ['pijama1', e.pijamas[1]],
   ...e.quero.map((id) => [`q:${id}`, true]),
   ...e.cinemas.map((c) => [`c:${c.id}`, c]),
   ...e.sessoes.map((s) => [`s:${s.id}`, s]),
@@ -74,6 +76,7 @@ function deEntradas(entradas) {
   return normalizar({
     nomes: ler('nomes'),
     looks: [ler('look0'), ler('look1')],
+    pijamas: [ler('pijama0'), ler('pijama1')],
     quero: itens('q:').map((k) => k.slice(2)),
     cinemas: itens('c:').map(ler),
     sessoes: itens('s:').map(ler),
@@ -86,6 +89,8 @@ function carregar() {
   try {
     const bruto = JSON.parse(localStorage.getItem(CHAVE));
     const e = normalizar(bruto);
+    // A versão sem pijamas pode ter marcado um que não soube guardar: busca de novo na nuvem.
+    if (bruto?.marcas && !bruto.pijamas) ['pijama0', 'pijama1'].forEach((k) => delete bruto.marcas[k]);
     // Dados de antes das marcas entram como "bem antigos", mas valem mais que o padrão.
     const antigas = bruto && !bruto.marcas ? Object.fromEntries([...paraEntradas(e).keys()].map((k) => [k, 1])) : {};
     return [e, bruto?.marcas ? lerMarcas(bruto.marcas) : antigas];

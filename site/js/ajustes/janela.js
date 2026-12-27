@@ -1,3 +1,4 @@
+import { CHAVE_DONO, painelDono } from '../casal/dono.js';
 import { pintarBonecos } from '../casal/bonecos.js';
 import { estado, hoje, importar, limparTudo, salvar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/eventos.js';
@@ -17,6 +18,7 @@ function janelaAjustes() {
     <p>${nuvemLigada ? 'Uma cópia extra, em arquivo.' : 'O diário fica só neste navegador. Baixe um backup para guardar ou levar para outro aparelho.'} Restaurar substitui o que está aqui.</p>
     <div class="acoes"><button class="botao" data-acao="exportar">Baixar backup</button>
     <label class="botao">Restaurar backup<input type="file" id="arquivo" accept="application/json,.json"></label></div>
+    ${painelDono()}
     <h3>Nomes</h3>
     <form data-tipo="nomes">
     <div class="dupla">${[0, 1].map((p) => `<label>Nome ${p + 1}<input name="nome${p}" maxlength="16" required value="${esc(estado.nomes[p])}"></label>`).join('')}</div>
@@ -42,7 +44,7 @@ function perguntarLimpeza() {
 
 async function limpar() {
   if (!limparTudo()) { confirmarGravacao(false); return; }
-  esquecerPreferencias([CHAVE_CODIGO, 'ocinepresta-filmes']);
+  esquecerPreferencias([CHAVE_CODIGO, CHAVE_DONO, 'ocinepresta-filmes', 'ocinepresta-streaming']);
   await Promise.allSettled([guardarArquivo(null), sincronizar()]);
   location.reload();
 }
@@ -53,7 +55,7 @@ async function restaurar(campo) {
   if (!arquivo) return;
   try {
     const ok = importar(await arquivo.text());
-    pintarBonecos(estado.looks);
+    pintarBonecos(estado);
     janela.close();
     mostrar();
     confirmarGravacao(ok, 'Backup restaurado.');

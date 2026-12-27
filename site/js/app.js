@@ -1,9 +1,11 @@
 // Ponto de partida: cada import registra as telas, os botões e os formulários da sua parte.
 import { iniciarFilmes } from './filmes/tela.js';
+import './sofa/tela.js';
 import './diario/tela.js';
 import './cinemas/tela.js';
 import './casal/guarda-roupa.js';
 import './ajustes/janela.js';
+import { perguntarDono } from './casal/dono.js';
 import { pintarBonecos } from './casal/bonecos.js';
 import { estado } from './nucleo/estado.js';
 import { iconeEngrenagem } from './nucleo/icones.js';
@@ -14,7 +16,8 @@ import { iniciarSom } from './som/controles.js';
 
 $('#engrenagem').innerHTML = iconeEngrenagem();
 mostrar();
-pintarBonecos(estado.looks);
+pintarBonecos(estado);
 iniciarSom();
 iniciarFilmes();
-iniciarNuvem();
+// O convite do casal só aparece depois de saber de quem é o celular.
+perguntarDono().then(iniciarNuvem);

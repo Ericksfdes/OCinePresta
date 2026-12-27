@@ -12,7 +12,7 @@
 .rosto0 { background-image: var(--rosto0, url(../img/eriq.png)); }
 .rosto1 { background-image: var(--rosto1, url(../img/melissa.png)); }
 .casal span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.abas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+.abas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
 .abas a { padding: 12px 4px; text-align: center; text-decoration: none; color: var(--lilas); background: var(--sala); border-bottom: 4px solid transparent; }
 .abas a:hover { color: var(--ingresso); }
 .abas a[aria-current] { color: var(--pipoca); border-color: var(--pipoca); }

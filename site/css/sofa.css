@@ -1,0 +1,22 @@
+/* Modo sofá: a TV desenhada em sofa/cenario.js ocupa 6..102 x 18..78 de 192 x 128 */
+.em-casa .projecao, #cena .em-casa .projecao { left: 3.2%; top: 14.1%; width: 50%; height: 46.8%; }
+.em-casa .projecao strong { font-size: clamp(10px, 2.6vw, 19px); }
+#cena .em-casa .projecao { align-content: center; padding: 3%; font-size: clamp(11px, 3vw, 24px); }
+.em-casa .casal-cena { left: 55%; top: 50%; width: 43%; height: 44%; }
+.servicos { margin-bottom: 8px; }
+.mais { justify-content: center; margin-top: 24px; }
+.fonte { margin-top: 24px; font-size: 16px; color: var(--lilas); }
+a.botao { display: inline-grid; place-items: center; text-decoration: none; }
+
+/* De quem é este celular */
+#porta { text-align: center; }
+#porta p { margin: 12px 0 20px; }
+.donos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.donos .botao { display: grid; justify-items: center; gap: 6px; min-width: 0; padding: 14px 8px; overflow-wrap: anywhere; }
+.donos .botao span { min-width: 0; max-width: 100%; }
+.donos [aria-pressed=true] { background: var(--pipoca); box-shadow: 0 4px 0 #c08a1e; }
+
+/* Troca de armário */
+.guardas button { border-color: var(--tinta); color: var(--tinta); }
+.guardas button[aria-pressed=true] { background: var(--tinta); border-color: var(--tinta); color: var(--ingresso); }
+#de-quem { margin: 0 0 10px; }

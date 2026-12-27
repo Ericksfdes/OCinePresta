@@ -33,6 +33,13 @@ function misturar(cor, alvo, quanto) {
   const [a, b] = [n(cor), n(alvo)];
   return `#${a.map((v, i) => Math.round(v + (b[i] - v) * quanto).toString(16).padStart(2, '0')).join('')}`;
 }
+// Estampas espalhadas dos pijamas.
+const PADROES = {
+  plistras: (x) => x % 3 === 0,
+  pxadrez: (x, y) => x % 4 === 0 || y % 4 === 0,
+  pcoracoes: (x, y) => ['#.#', '###', '.#.'][y % 5]?.[(x + (Math.floor(y / 5) % 2) * 3) % 6] === '#',
+  pestrelas: (x, y) => (x * 3 + y * 7) % 11 === 0,
+};
 const escurecer = (cor) => misturar(cor, '#140c20', 0.28);
 const clara = (cor) => [1, 3, 5].reduce((s, i) => s + parseInt(cor.slice(i, i + 2), 16), 0) > 380;
 const contraste = (cor) => (clara(cor) ? '#c22a4b' : '#ffd45e');
@@ -75,7 +82,12 @@ function vestir(ctx, p, look, desenho, deCostas = false) {
   const par = (x, y, cor) => { ponto(x, y, cor); ponto(25 - x, y, cor); };
   const mangaLonga = look.cima === 'moletom' || look.cima === 'cortavento';
   const saia = look.baixo === 'saia';
-  const bermuda = look.baixo === 'bermuda' || saia; // canela à mostra
+  const curto = look.baixo === 'shortinho';
+  const emCasa = curto || look.baixo === 'samba' || look.baixo === 'calcapijama';
+  const bermuda = look.baixo === 'bermuda' || look.baixo === 'samba' || curto || saia; // canela à mostra
+  const semCamisa = look.cima === 'semcamisa';
+  // Tecido do pijama, com a estampa sobre a cor.
+  const tecido = (cor, x, y) => (PADROES[look.estampa]?.(x, y) ? misturar(cor, clara(cor) ? '#c22a4b' : '#ffffff', 0.45) : cor);
   const tinta = (marca) => (marca === 'v' ? '#c4283c' : misturar(pele, '#1d2430', 0.82));
 
   ctx.clearRect(0, 0, largura, ALTURA);
@@ -103,11 +115,11 @@ function vestir(ctx, p, look, desenho, deCostas = false) {
       if (letra === '.') continue;
       const braco = () => corPele(lado, 'braco', j - 1, c - 1);
       const manga = () => {
-        if (look.cima === 'regata' || (look.cima === 'semmanga' && j > 3)) return braco();
+        if (look.cima === 'regata' || look.cima === 'alcinha' || semCamisa || (look.cima === 'semmanga' && j > 3)) return braco();
         if (look.cima === 'renda') return renda(x, y);
         if (look.cima === 'telinha') return (x + y) % 2 ? cima : braco();
         if (look.cima === 'cortavento') return j < 5 ? contraste(cima) : cima;
-        return cima;
+        return look.cima === 'pijama' ? tecido(cima, x, y) : cima;
       };
       let cor = contorno;
       if (letra === 'N') cor = escurecer(pele);
@@ -115,22 +127,36 @@ function vestir(ctx, p, look, desenho, deCostas = false) {
       if (letra === 'T') cor = look.cima === 'cortavento' && j < 5 ? contraste(cima) : cima;
       if (letra === 'T' && look.cima === 'renda' && (j < 4 || j > 9)) cor = renda(x, y);
       if (letra === 't') cor = escurecer(cima);
+      if (look.cima === 'pijama' && letra === 'T') cor = tecido(cima, x, y);
+      if (look.cima === 'alcinha' && (letra === 'C' || (letra === 'T' && j < 3))) cor = c === 8 ? cima : pele;
+      if (semCamisa && 'CTt'.includes(letra)) cor = letra === 't' ? misturar(pele, '#140c20', 0.12) : pele;
       if (letra === 'A') cor = manga();
       if (letra === 'a') cor = ['camiseta', 'mecanico', 'onca'].includes(look.cima) ? escurecer(cima) : manga();
-      if (letra === 'F') cor = mangaLonga ? cima : look.cima === 'telinha' ? manga() : look.cima === 'onca' ? onca(x, y) : braco();
+      if (letra === 'F') cor = look.cima === 'pijama' ? tecido(cima, x, y) : mangaLonga ? cima : look.cima === 'telinha' ? manga() : look.cima === 'onca' ? onca(x, y) : braco();
       if (letra === 'G') cor = mangaLonga && j === 11 ? escurecer(cima) : pele;
-      if (letra === 'P') cor = baixo;
+      if (letra === 'P') cor = emCasa ? tecido(baixo, x, y) : baixo;
       if (letra === 'p' || letra === 'Q') cor = bermuda || letra === 'p' ? escurecer(baixo) : baixo;
-      if (letra === 'Q' && saia) cor = corPele(lado, 'coxa', 0, c - 5);
-      if (letra === 'L') cor = bermuda ? corPele(lado, 'perna', j - 18, c - 5) : baixo;
-      if (letra === 'M') cor = bermuda ? '#f4efe4' : escurecer(baixo);
-      if (letra === 'B') cor = c === 6 || c === 8 ? contraste(tenis) : tenis;
+      if (letra === 'Q' && (saia || curto)) cor = corPele(lado, 'coxa', 0, c - 5);
+      if (letra === 'L') cor = bermuda ? corPele(lado, 'perna', j - 18, c - 5) : emCasa ? tecido(baixo, x, y) : baixo;
+      if (letra === 'M') cor = bermuda ? (emCasa ? pele : '#f4efe4') : escurecer(baixo);
+      if (letra === 'B') cor = emCasa ? (c > 5 && c < 9 ? misturar(tenis, '#ffffff', 0.4) : tenis) : c === 6 || c === 8 ? contraste(tenis) : tenis;
       if (letra === 'W') cor = clara(tenis) ? '#c9c2b8' : '#f4efe4';
       ponto(x, y, cor);
     }
   });
 
   // Detalhes de cada peça
+  if (semCamisa && !deCostas) {
+    TATUAGENS[p].peito?.forEach((l, j) => [...l].forEach((m, i) => { if (m === '#') ponto(7 + i, TOPO + 2 + j, tinta(m)); }));
+    ponto(12, TOPO + 11, escurecer(pele)); ponto(13, TOPO + 11, escurecer(pele)); // umbigo
+  }
+  if (look.cima === 'pijama' && !deCostas) {
+    const gola = misturar(cima, '#ffffff', 0.5);
+    par(12, TOPO + 1, pele); par(12, TOPO + 2, pele); par(11, TOPO + 1, pele);
+    par(9, TOPO + 1, gola); par(10, TOPO + 1, gola); par(10, TOPO + 2, gola); par(11, TOPO + 2, gola); par(11, TOPO + 3, gola);
+    for (let y = 3; y < 13; y += 1) ponto(12, TOPO + y, y % 3 === 1 ? '#fff4dc' : escurecer(cima));
+  }
+  if (emCasa) for (let x = 5; x < 13; x += 1) par(x, TOPO + 14, misturar(baixo, '#ffffff', 0.55)); // elástico
   if (saia) {
     for (let y = 14; y < 17; y += 1) for (let x = 5; x < 13; x += 1) par(x, TOPO + y, y === 16 ? escurecer(baixo) : baixo);
     // A tatuagem da coxa continua logo abaixo do joelho da saia.
@@ -191,6 +217,10 @@ function vestir(ctx, p, look, desenho, deCostas = false) {
     par(8, TOPO + 1, '#d5d8de'); par(9, TOPO + 2, '#aeb3bd'); par(10, TOPO + 3, '#d5d8de');
     par(11, TOPO + 3, '#aeb3bd'); par(12, TOPO + 4, '#f0f2f6');
   }
+  if (look.cabeca === 'mascara') {
+    for (let x = 1; x < 13; x += 1) for (const y of [8, 9, 10]) par(x, y, y === 10 ? escurecer(CORES[look.corCabeca]) : CORES[look.corCabeca]);
+    for (const x of [6, 7, 8]) par(x, 9, '#fff4dc'); // olhinhos fechados
+  }
   const chapeu = { bone: BONE, touca: TOUCA }[look.cabeca];
   const corChapeu = CORES[look.corCabeca];
   chapeu?.forEach((metade, y) => [...metade].forEach((m, x) => {
@@ -203,6 +233,7 @@ const novosCanvas = () => PESSOAS.map(({ largura }) =>
   Object.assign(document.createElement('canvas'), { width: largura, height: ALTURA }));
 export const bonecos = novosCanvas();
 export const costas = novosCanvas();
+export const dePijama = novosCanvas();
 
 // Os dois lado a lado, com as mãos ligadas.
 const par = Object.assign(document.createElement('canvas'), { width: 64, height: ALTURA });
@@ -226,10 +257,11 @@ const desenhos = Promise.all(PESSOAS.map(async ({ arquivo }) => {
   return img;
 }));
 
-export async function pintarBonecos(looks) {
+export async function pintarBonecos({ looks, pijamas }) {
   const prontos = await desenhos;
   bonecos.forEach((canvas, p) => {
     vestir(canvas.getContext('2d', { willReadFrequently: true }), p, looks[p], prontos[p]);
+    vestir(dePijama[p].getContext('2d', { willReadFrequently: true }), p, pijamas[p], prontos[p]);
     // Espelhado, porque de costas a esquerda da pessoa fica à esquerda de quem olha.
     const ctx = costas[p].getContext('2d', { willReadFrequently: true });
     ctx.setTransform(1, 0, 0, 1, 0, 0);

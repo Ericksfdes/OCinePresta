@@ -2,6 +2,8 @@
 // Colunas de fora para dentro. # preto, v vermelho.
 export const TATUAGENS = [
   {
+    // Peito: 12 colunas, da esquerda para a direita de quem olha. Só aparece sem camisa.
+    peito: ['##........##', '####.##.####', '.##########.', '..###..###..', '....####....', '.....##.....'],
     bracoEsquerdo: ['##.#', '#.##', '####', '.###', '##.#', '###.', '#.##', '####', '##.#', '.##.', '#.#.'],
     // Flores vermelhas perto do cotovelo e um traço fino no punho.
     bracoDireito: ['....', '....', '....', '....', '.v..', 'vvv.', '.vv#', '..#.', '....', '.#..', '....'],

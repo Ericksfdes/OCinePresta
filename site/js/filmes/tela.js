@@ -1,13 +1,13 @@
 import { janelaSessao } from '../diario/tela.js';
 import { estado, salvar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/eventos.js';
-import { coracao } from '../nucleo/icones.js';
 import { abrir, avisar, confirmarGravacao, janela } from '../nucleo/janela.js';
 import { vazio } from '../nucleo/pecas.js';
 import { registrarTela } from '../nucleo/telas.js';
 import { $, dataBR, esc } from '../nucleo/util.js';
 import { encenar } from '../sala/animacoes.js';
 import { animarSala } from '../sala/cenario.js';
+import { cartao } from './cartao.js';
 import { cartaz, pintarCartazes } from './cartaz.js';
 import { buscarFilme, carregarFilmes, catalogo, emCartaz } from './catalogo.js';
 
@@ -19,16 +19,7 @@ function filmesFiltrados() {
   return catalogo.filmes.filter((f) => f.status === filtro);
 }
 
-function cartaoFilme(f) {
-  const quero = estado.quero.includes(f.id);
-  return `<li class="filme">
-    <button class="abrir" data-acao="filme" data-id="${esc(f.id)}">
-      ${cartaz(f)}<strong>${esc(f.titulo)}</strong>
-      <small>${esc((f.generos || []).slice(0, 2).join(', '))}</small>
-    </button>
-    <button class="querer" data-acao="querer" data-id="${esc(f.id)}" aria-pressed="${quero}" aria-label="Queremos ver ${esc(f.titulo)}">${coracao(quero)}</button>
-  </li>`;
-}
+const cartaoFilme = (f) => cartao(f, { abrir: 'filme', querer: 'querer', detalhe: (f.generos || []).slice(0, 2).join(', ') });
 
 function grade() {
   const lista = filmesFiltrados();
@@ -63,6 +54,7 @@ function telaCartaz() {
 
 const acoesSala = () => `
   <button class="botao forte" data-acao="sortear">${destaque ? 'Sortear outro' : 'Sortear filme'}</button>
+  <a class="botao" href="#sofa">Modo sofá</a>
   <button class="botao" data-acao="looks">Mudar looks</button>
   ${destaque ? `<button class="botao" data-acao="filme" data-id="${esc(destaque.id)}">Ver detalhes</button>` : ''}`;
 
