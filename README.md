@@ -77,6 +77,7 @@ Elas não entram neste repositório nem no site publicado.
 | `site/js/casal/` | Bonecos, roupas, tatuagens, guarda-roupa e dono do celular |
 | `site/js/sala/` | Sala de cinema e animações |
 | `site/js/som/` | YouTube, caixinha de música (melodias, versões e gravação), lista de músicas do casal e sons dos botões |
+| `site/musicas/` | Músicas em áudio que vêm com o site (lista em `site/js/som/faixas.js`) |
 | `site/js/nuvem/` | Código do casal e sincronização |
 | `site/js/ajustes/` | Janela da engrenagem, backup e novidades |
 | `site/css/` | Um arquivo por parte da tela |

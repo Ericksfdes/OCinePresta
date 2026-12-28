@@ -6,6 +6,7 @@ import { nuvemLigada } from '../nuvem/sincronia.js';
 import { VERSOES } from './caixinha.js';
 import { COMPOSICOES } from './composicoes.js';
 import { efeitosLigados, ligarEfeitos } from './efeitos.js';
+import { FAIXAS } from './faixas.js';
 import { gravarMusica } from './gravar.js';
 import * as musica from './musica.js';
 import { adicionar, estaNosDois, lista, mandarParaOsDois, remover, sincronizarMusicas } from './playlist.js';
@@ -17,7 +18,8 @@ function opcaoMusica(id, nome) {
     <button class="botao forte" data-acao="${soando ? 'som' : 'tocar'}" data-id="${id}" aria-label="${soando ? 'Pausar' : 'Dar play em'} ${esc(nome)}">${soando ? 'Pausar' : 'Dar play'}</button></li>`;
 }
 
-const opcoesMusica = () => opcaoMusica('youtube', `${VIDEO.titulo} (YouTube)`);
+const opcoesMusica = () => opcaoMusica('youtube', `${VIDEO.titulo} (YouTube)`)
+  + FAIXAS.map(({ id, nome }) => opcaoMusica(id, nome)).join('');
 
 let removendo = ''; // o primeiro toque em Remover pede confirmação
 function musicaNossa(m) {

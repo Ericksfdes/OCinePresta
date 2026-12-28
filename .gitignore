@@ -4,3 +4,5 @@ __pycache__/
 
 # Músicas pessoais: ficam só no aparelho
 *.mp3
+# Menos as que vêm com o site
+!/site/musicas/*.mp3
