@@ -70,7 +70,7 @@ O código funciona como uma senha: não publique o convite.
 | `site/js/filmes/` | Lista do TMDB, cartazes, sorteio |
 | `site/js/sofa/` | Modo sofá: streamings, lista e sala de casa |
 | `site/js/diario/` | Sessões e notas |
-| `site/js/cinemas/` | Ranking de cinemas |
+| `site/js/cinemas/` | Mapa dos cinemas do estado e ranking |
 | `site/js/casal/` | Bonecos, roupas, tatuagens, guarda-roupa e dono do celular |
 | `site/js/sala/` | Sala de cinema e animações |
 | `site/js/som/` | YouTube, caixinha de música (melodias, versões e gravação), arquivo do casal e sons dos botões |
@@ -80,5 +80,7 @@ O código funciona como uma senha: não publique o convite.
 | `site/img/` | Desenhos originais do Eriq e da Melissa (o site usa a cabeça) |
 | `.github/workflows/publicar.yml` | Publicação e atualização diária |
 
-Os dados de filmes vêm do TMDB, e a informação de onde assistir vem do JustWatch. Este produto usa a API do TMDB, mas não é
+Os dados de filmes vêm do TMDB, e a informação de onde assistir vem do JustWatch. A lista de cinemas em funcionamento vem dos dados
+abertos da Ancine; os contornos das cidades, do IBGE; e as posições, do OpenStreetMap
+(© colaboradores do OpenStreetMap, licença ODbL). Este produto usa a API do TMDB, mas não é
 endossado nem certificado pelo TMDB.

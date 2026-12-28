@@ -1,5 +1,16 @@
 [
   {
+    "versao": "v1.2",
+    "data": "2026-12-27",
+    "titulo": "Mapa dos cinemas",
+    "notas": [
+      "Mapa com os cinemas em funcionamento no estado de São Paulo, que abre sempre no ABC.",
+      "Dá para ver só a cidade de São Paulo ou o estado todo, arrastar e aproximar.",
+      "Toque num cinema para avaliar. A nota de vocês aparece no próprio mapa.",
+      "Cinema avaliado pelos dois celulares fica com uma ficha só."
+    ]
+  },
+  {
     "versao": "v1.1",
     "data": "2026-12-27",
     "titulo": "Caixinha de música",

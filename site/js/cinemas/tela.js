@@ -4,11 +4,12 @@ import { abrir, confirmarGravacao, janela } from '../nucleo/janela.js';
 import { botoesForm, campoNota, rosto, vazio } from '../nucleo/pecas.js';
 import { irPara, registrarTela } from '../nucleo/telas.js';
 import { esc, plural, virgula } from '../nucleo/util.js';
+import { cinemaDoMapa, montarMapa, secaoMapa } from './mapa.js';
 
 function telaCinemas() {
   const cinemas = [...estado.cinemas].sort((a, b) => notaCinema(b) - notaCinema(a));
-  const topo = `<div class="titulo"><h1>Nossos cinemas</h1><button class="botao forte" data-acao="cinema">Novo cinema</button></div>`;
-  if (!cinemas.length) return `${topo}${vazio('Qual é a melhor sala da cidade?', 'Cadastrem os cinemas que conhecem e avaliem tela, som, poltrona e pipoca.')}`;
+  const topo = `<div class="titulo"><h1>Nossos cinemas</h1><button class="botao forte" data-acao="cinema">Outro cinema</button></div>${secaoMapa()}<h2 class="ranking">Nosso ranking</h2>`;
+  if (!cinemas.length) return `${topo}${vazio('Qual é a melhor sala da cidade?', 'Toquem num cinema do mapa e avaliem tela, som, poltrona e pipoca.')}`;
   return `${topo}<ol class="cinemas">${cinemas.map((c) => {
     const idas = estado.sessoes.filter((s) => s.cinemaId === c.id).length;
     return `<li><button class="cinema" data-acao="cinema" data-id="${esc(c.id)}">
@@ -24,8 +25,9 @@ function telaCinemas() {
 
 function janelaCinema(id) {
   const existe = estado.cinemas.find((c) => c.id === id);
-  const c = existe || { id: '', nome: '', cidade: '', notas: [{}, {}] };
-  abrir(existe ? 'Editar cinema' : 'Novo cinema', `<form data-tipo="cinemas" data-id="${esc(c.id)}">
+  // Cinema do mapa tem o mesmo id nos dois celulares: as notas dos dois caem no mesmo lugar.
+  const c = existe || { id: '', nome: '', cidade: '', ...cinemaDoMapa(id), notas: [{}, {}] };
+  abrir(existe ? 'Editar cinema' : c.nome || 'Novo cinema', `<form data-tipo="cinemas" data-id="${esc(c.id)}">
     <div class="dupla">
       <label>Nome<input name="nome" maxlength="60" required value="${esc(c.nome)}"></label>
       <label>Cidade<input name="cidade" maxlength="60" value="${esc(c.cidade)}"></label>
@@ -45,8 +47,8 @@ function salvarCinema(d, form) {
   confirmarGravacao(ok, 'Salvo.');
 }
 
-registrarTela('cinemas', { desenhar: telaCinemas });
+registrarTela('cinemas', { desenhar: telaCinemas, aoMontar: montarMapa });
 registrar({
-  acoes: { cinema: (el) => janelaCinema(el.dataset.id) },
+  acoes: { cinema: (el) => janelaCinema(el.dataset.id), 'cinema-mapa': (el) => janelaCinema(el.dataset.id) },
   formularios: { cinemas: salvarCinema },
 });
