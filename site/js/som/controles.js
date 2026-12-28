@@ -18,8 +18,7 @@ function opcaoMusica(id, nome) {
     <button class="botao forte" data-acao="${soando ? 'som' : 'tocar'}" data-id="${id}" aria-label="${soando ? 'Pausar' : 'Dar play em'} ${esc(nome)}">${soando ? 'Pausar' : 'Dar play'}</button></li>`;
 }
 
-const opcoesMusica = () => opcaoMusica('youtube', `${VIDEO.titulo} (YouTube)`)
-  + FAIXAS.map(({ id, nome }) => opcaoMusica(id, nome)).join('');
+const opcoesMusica = () => opcaoMusica('youtube', `${VIDEO.titulo} (YouTube)`);
 
 let removendo = ''; // o primeiro toque em Remover pede confirmação
 function musicaNossa(m) {
@@ -35,7 +34,8 @@ function musicaNossa(m) {
 }
 const nossasMusicas = () => lista.map(musicaNossa).join('') || '<li><span>Nenhuma ainda.</span></li>';
 
-const opcoesCaixinha = () => Object.entries(COMPOSICOES).map(([id, { nome }]) => opcaoMusica(id, nome)).join('');
+const opcoesCaixinha = () => [...Object.entries(COMPOSICOES).map(([id, { nome }]) => ({ id, nome })), ...FAIXAS]
+  .map(({ id, nome }) => opcaoMusica(id, nome)).join('');
 const botoesVersao = () => Object.entries(VERSOES).map(([id, { nome }]) =>
   `<button data-acao="versao" data-id="${id}" aria-pressed="${id === musica.versao}">${nome}</button>`).join('');
 
@@ -50,7 +50,7 @@ export const painelSom = () => `<h3>Sons</h3>
     <ul class="musicas" id="lista-nossa">${nossasMusicas()}</ul>
     <div class="acoes"><label class="botao forte">Adicionar músicas<input type="file" id="arquivo-musica" accept="audio/*" multiple></label></div>
     <h3>Caixinha de música</h3>
-    <p>Escolham a versão e a melodia. Dá para trocar a versão com a música tocando.</p>
+    <p>Escolham a versão e a melodia. Dá para trocar a versão com a música tocando. Dois Rios e Forrest Gump têm uma versão só.</p>
     <div class="filtros versoes" role="group" aria-label="Versão da caixinha">${botoesVersao()}</div>
     <ul class="musicas" id="lista-caixinha">${opcoesCaixinha()}</ul>
     <form data-tipo="gravar-musica"><label>Baixar em áudio, na versão escolhida
