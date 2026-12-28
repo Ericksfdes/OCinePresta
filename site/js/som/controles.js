@@ -2,11 +2,13 @@ import { registrar } from '../nucleo/eventos.js';
 import { iconeSom } from '../nucleo/icones.js';
 import { avisar, janela } from '../nucleo/janela.js';
 import { $, esc, guardarPreferencia, lerPreferencia } from '../nucleo/util.js';
+import { nuvemLigada } from '../nuvem/sincronia.js';
 import { VERSOES } from './caixinha.js';
 import { COMPOSICOES } from './composicoes.js';
 import { efeitosLigados, ligarEfeitos } from './efeitos.js';
 import { gravarMusica } from './gravar.js';
 import * as musica from './musica.js';
+import { adicionar, estaNosDois, lista, mandarParaOsDois, remover, sincronizarMusicas } from './playlist.js';
 import { VIDEO } from './youtube.js';
 
 function opcaoMusica(id, nome) {
@@ -15,8 +17,21 @@ function opcaoMusica(id, nome) {
     <button class="botao forte" data-acao="${soando ? 'som' : 'tocar'}" data-id="${id}" aria-label="${soando ? 'Pausar' : 'Dar play em'} ${esc(nome)}">${soando ? 'Pausar' : 'Dar play'}</button></li>`;
 }
 
-const opcoesMusica = () => opcaoMusica('youtube', `${VIDEO.titulo} (YouTube)`)
-  + (musica.nomeArquivo ? opcaoMusica('arquivo', musica.nomeArquivo) : '');
+const opcoesMusica = () => opcaoMusica('youtube', `${VIDEO.titulo} (YouTube)`);
+
+let removendo = ''; // o primeiro toque em Remover pede confirmação
+function musicaNossa(m) {
+  const soando = musica.tocando && musica.opcao === `m:${m.id}`;
+  const nosDois = estaNosDois(m);
+  const enviando = m.enviando !== undefined;
+  const situacao = enviando ? `Mandando: ${Math.round(m.enviando * 100)}%` : nosDois ? 'Para os dois' : 'Só neste aparelho';
+  const certeza = nosDois ? 'Apagar dos dois?' : 'Apagar mesmo?';
+  return `<li class="nossa ${soando ? 'soando' : ''}"><span>${esc(m.nome)}<small>${situacao}</small></span>
+    <div><button class="botao forte" data-acao="${soando ? 'som' : 'tocar'}" data-id="m:${m.id}" aria-label="${soando ? 'Pausar' : 'Dar play em'} ${esc(m.nome)}">${soando ? 'Pausar' : 'Dar play'}</button>
+    ${nuvemLigada && !nosDois && !enviando ? `<button class="botao" data-acao="mandar-musica" data-id="${m.id}">Mandar pros dois</button>` : ''}
+    ${enviando ? '' : `<button class="botao" data-acao="remover-musica" data-id="${m.id}" aria-label="Remover ${esc(m.nome)}">${removendo === m.id ? certeza : 'Remover'}</button>`}</div></li>`;
+}
+const nossasMusicas = () => lista.map(musicaNossa).join('') || '<li><span>Nenhuma ainda.</span></li>';
 
 const opcoesCaixinha = () => Object.entries(COMPOSICOES).map(([id, { nome }]) => opcaoMusica(id, nome)).join('');
 const botoesVersao = () => Object.entries(VERSOES).map(([id, { nome }]) =>
@@ -28,9 +43,10 @@ export const painelSom = () => `<h3>Sons</h3>
     <label class="chave"><input type="checkbox" id="som-musica"${musica.tocando ? ' checked' : ''}><span>Música</span></label>
     <h3>Músicas</h3>
     <ul class="musicas" id="lista-musicas">${opcoesMusica()}</ul>
-    <p>A música que vocês escolherem fica só neste aparelho.</p>
-    <div class="acoes"><label class="botao">${musica.nomeArquivo ? 'Trocar arquivo' : 'Escolher arquivo'}<input type="file" id="arquivo-musica" accept="audio/*"></label>
-    ${musica.nomeArquivo ? '<button class="botao" data-acao="remover-musica">Remover arquivo</button>' : ''}</div>
+    <h3>Nossa lista</h3>
+    <p>${nuvemLigada ? 'As músicas que vocês adicionarem aparecem nos dois celulares e tocam em sequência. Só quem tem o código do casal ouve.' : 'As músicas tocam em sequência e ficam só neste aparelho.'}</p>
+    <ul class="musicas" id="lista-nossa">${nossasMusicas()}</ul>
+    <div class="acoes"><label class="botao forte">Adicionar músicas<input type="file" id="arquivo-musica" accept="audio/*" multiple></label></div>
     <h3>Caixinha de música</h3>
     <p>Escolham a versão e a melodia. Dá para trocar a versão com a música tocando.</p>
     <div class="filtros versoes" role="group" aria-label="Versão da caixinha">${botoesVersao()}</div>
@@ -54,6 +70,7 @@ function atualizarSom() {
   // Só as listas mudam: nomes digitados e ainda não salvos continuam no formulário.
   if (!janela.open || !$('#lista-musicas')) return;
   $('#lista-musicas').innerHTML = opcoesMusica();
+  $('#lista-nossa').innerHTML = nossasMusicas();
   $('#lista-caixinha').innerHTML = opcoesCaixinha();
 }
 
@@ -68,15 +85,42 @@ async function mudarSom(acao) {
   }
 }
 
-async function trocarMusica(arquivo) {
+async function mandar(ids) {
   try {
-    const guardou = await musica.trocarMusica(arquivo);
-    if ($('#painel-som')) $('#painel-som').innerHTML = painelSom();
-    avisar(guardou ? 'Lista de músicas atualizada.' : 'A música toca agora, mas não coube neste aparelho para a próxima visita.');
+    for (const id of ids) await mandarParaOsDois(id);
+    avisar(ids.length > 1 ? 'Pronto! As músicas aparecem no outro celular quando ele abrir o app.' : 'Pronto! A música aparece no outro celular quando ele abrir o app.');
   } catch {
-    avisar('Este arquivo não é uma música que o navegador consiga tocar.');
+    avisar('A internet falhou. A música está salva aqui: toque em Mandar pros dois para tentar de novo.');
   }
-  pintarSom();
+}
+
+async function adicionarMusicas(arquivos) {
+  const { novas, recusas } = await adicionar(arquivos);
+  if (recusas.length) avisar(recusas.join(' '));
+  if (!novas.length) return;
+  if (nuvemLigada) await mandar(novas);
+  else if (!recusas.length) avisar('Lista de músicas atualizada.');
+}
+
+async function tirarMusica(id) {
+  if (removendo !== id) {
+    removendo = id;
+    atualizarSom();
+    return;
+  }
+  removendo = '';
+  try {
+    await remover(id);
+    avisar('Música removida.');
+  } catch {
+    avisar('Sem conexão. Para apagar dos dois celulares, tente de novo com internet.');
+  }
+  atualizarSom();
+}
+
+export function abrirSom() {
+  removendo = '';
+  sincronizarMusicas();
 }
 
 async function baixarMusica({ musica: id }, form) {
@@ -113,7 +157,7 @@ export function iniciarSom() {
     pintarSom();
     if (falhou) avisar('O vídeo não está disponível. Tocando a caixinha de música.');
   });
-  musica.carregarMusica();
+  musica.carregarMusica(atualizarSom);
 }
 
 registrar({
@@ -127,7 +171,8 @@ registrar({
       el.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === el));
       mudarSom(() => musica.trocarVersao(el.dataset.id));
     },
-    'remover-musica': () => trocarMusica(null),
+    'mandar-musica': (el) => mandar([el.dataset.id]),
+    'remover-musica': (el) => tirarMusica(el.dataset.id),
     'tamanho-video'() {
       const mini = !$('#video').classList.contains('mini');
       ajustarPlayer(mini);
@@ -142,9 +187,9 @@ registrar({
       mudarSom(musica.alternar);
     },
     'arquivo-musica'(campo) {
-      const [arquivo] = campo.files;
+      const arquivos = [...campo.files]; // antes de limpar o campo
       campo.value = '';
-      if (arquivo) trocarMusica(arquivo);
+      if (arquivos.length) adicionarMusicas(arquivos);
     },
   },
 });

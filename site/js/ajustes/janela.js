@@ -8,11 +8,12 @@ import { esc, esquecerPreferencias } from '../nucleo/util.js';
 import { CHAVE_CODIGO } from '../nuvem/codigo.js';
 import { painelNuvem } from '../nuvem/controles.js';
 import { nuvemLigada, sincronizar } from '../nuvem/sincronia.js';
-import { painelSom } from '../som/controles.js';
-import { guardarArquivo } from '../som/arquivo.js';
+import { abrirSom, painelSom } from '../som/controles.js';
+import { limparMusicas } from '../som/playlist.js';
 import { CHAVE_NOVIDADES, painelNovidades } from './novidades.js';
 
 function janelaAjustes() {
+  abrirSom();
   abrir('Ajustes', `<div id="painel-som">${painelSom()}</div>
     ${painelNuvem()}
     <h3>Backup</h3>
@@ -37,7 +38,7 @@ function exportar() {
 }
 
 function perguntarLimpeza() {
-  abrir('Limpar tudo?', `<p>Isto apaga ${estado.sessoes.length} sessões com as notas, ${estado.cinemas.length} cinemas, a lista de filmes, os nomes, os looks e a música escolhida. Não dá para desfazer.</p>
+  abrir('Limpar tudo?', `<p>Isto apaga ${estado.sessoes.length} sessões com as notas, ${estado.cinemas.length} cinemas, a lista de filmes, os nomes, os looks e as músicas de vocês. Não dá para desfazer.</p>
     ${nuvemLigada ? '<p><b>Apaga também na nuvem e no aparelho do seu par.</b></p>' : ''}
     <div class="acoes"><button class="botao forte" data-acao="exportar">Baixar backup antes</button>
     <button class="botao perigo" data-acao="confirmar-limpeza">Apagar tudo</button>
@@ -47,7 +48,7 @@ function perguntarLimpeza() {
 async function limpar() {
   if (!limparTudo()) { confirmarGravacao(false); return; }
   esquecerPreferencias([CHAVE_CODIGO, CHAVE_DONO, CHAVE_NOVIDADES, 'ocinepresta-filmes', 'ocinepresta-streaming']);
-  await Promise.allSettled([guardarArquivo(null), sincronizar()]);
+  await Promise.allSettled([limparMusicas(), sincronizar()]);
   location.reload();
 }
 

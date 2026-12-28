@@ -1,5 +1,16 @@
 [
   {
+    "versao": "v1.3",
+    "data": "2026-12-27",
+    "titulo": "Nossa lista de músicas",
+    "notas": [
+      "Em Ajustes, a Nossa lista guarda até 20 músicas de vocês, que tocam em sequência.",
+      "Quem adiciona num celular manda para os dois. Só quem tem o código do casal ouve.",
+      "Remover também vale para os dois, com confirmação.",
+      "A música que já estava no aparelho entra na lista e só vai para o outro se vocês mandarem."
+    ]
+  },
+  {
     "versao": "v1.2",
     "data": "2026-12-27",
     "titulo": "Mapa dos cinemas",

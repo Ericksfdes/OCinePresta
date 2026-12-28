@@ -29,6 +29,9 @@ fieldset { margin: 0; padding: 8px 14px; border: 2px solid var(--lilas); min-wid
 .musicas li.soando { border-color: var(--veludo); }
 .musicas span { min-width: 0; overflow-wrap: anywhere; }
 .musicas .botao { flex: none; }
+.musicas .nossa { flex-wrap: wrap; }
+.musicas .nossa > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.musicas small { display: block; }
 .musicas + p { margin-bottom: 14px; }
 dialog h3 + p { margin: 6px 0 14px; }
 

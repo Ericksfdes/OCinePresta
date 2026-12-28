@@ -4,6 +4,7 @@ import { registrar } from '../nucleo/eventos.js';
 import { abrir, avisar, janela } from '../nucleo/janela.js';
 import { mostrar } from '../nucleo/telas.js';
 import { $ } from '../nucleo/util.js';
+import { sincronizarMusicas } from '../som/playlist.js';
 import { codigoValido, extrairCodigo, linkDoCasal, meuCodigo, trocarCodigo } from './codigo.js';
 import { iniciarSincronia, nuvemLigada, sincronizar, situacao } from './sincronia.js';
 
@@ -58,6 +59,7 @@ async function entrar(codigo) {
   janela.close();
   await sincronizar(); // termina a volta que estiver em andamento
   await sincronizar();
+  sincronizarMusicas();
   avisar(situacao === 'em dia' ? 'Pronto! As notas agora são as mesmas.' : 'Código salvo. As notas se juntam quando a internet voltar.');
 }
 

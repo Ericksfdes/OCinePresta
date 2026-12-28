@@ -60,6 +60,9 @@ Para ligar a nuvem (grátis):
 
 O código funciona como uma senha: não publique o convite.
 
+As músicas da lista do casal ficam numa sala separada do mesmo banco (`site/js/nuvem/musicas.js`), protegida pelo código.
+Elas não entram neste repositório nem no site publicado.
+
 ## Estrutura
 
 | Caminho | Função |
@@ -73,7 +76,7 @@ O código funciona como uma senha: não publique o convite.
 | `site/js/cinemas/` | Mapa dos cinemas do estado e ranking |
 | `site/js/casal/` | Bonecos, roupas, tatuagens, guarda-roupa e dono do celular |
 | `site/js/sala/` | Sala de cinema e animações |
-| `site/js/som/` | YouTube, caixinha de música (melodias, versões e gravação), arquivo do casal e sons dos botões |
+| `site/js/som/` | YouTube, caixinha de música (melodias, versões e gravação), lista de músicas do casal e sons dos botões |
 | `site/js/nuvem/` | Código do casal e sincronização |
 | `site/js/ajustes/` | Janela da engrenagem, backup e novidades |
 | `site/css/` | Um arquivo por parte da tela |
